@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GSO Troubleshooting</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="download.html">Download</a>
+    <a href="troubleshooting.html">Troubleshooting</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" style="padding-bottom:1rem">
+    <h1>Troubleshooting</h1>
+    <p class="lead">Quick fixes for the most common issues.</p>
+  </section>
+
+  <section>
+    <h2>Several hardware fields show &ldquo;unknown&rdquo;</h2>
+    <p>Windows didn't answer the hardware query, which can happen if WMI is stopped. Type the values into the table yourself. GSO uses what you enter.</p>
+  </section>
+
+  <section>
+    <h2>VRAM is wrong or missing</h2>
+    <p>GSO reads exact NVIDIA VRAM with <code>nvidia-smi</code>, which must be on your PATH. If it isn't, edit the VRAM row by hand.</p>
+  </section>
+
+  <section>
+    <h2>My GPU is placed in the wrong tier</h2>
+    <p>Edit the GPU name to the plain retail name, such as <code>NVIDIA GeForce RTX 4060 Ti</code>, instead of an OEM or laptop string. The correction is remembered.</p>
+  </section>
+
+  <section>
+    <h2>All four presets look the same</h2>
+    <p>Your hardware is probably the bottleneck, so the settings can't change the frame rate much. Each card's flags line explains why.</p>
+  </section>
+
+  <section>
+    <h2>A game I own is missing</h2>
+    <p>It's probably installed somewhere no launcher knows about. Add its folder under <strong>Settings &rarr; Installed games &rarr; extra folders</strong>, then press <strong>Re-detect installs</strong>.</p>
+  </section>
+
+  <section>
+    <h2>A card says &ldquo;no settings file&rdquo;</h2>
+    <p>GSO found the install but can't read its menu file in a format it supports. The game is still listed so you know it was seen. GSO won't guess the settings.</p>
+  </section>
+
+  <section>
+    <h2>GSO.exe opens slowly</h2>
+    <p>The first launch unpacks the app and takes a few seconds. This is normal.</p>
+  </section>
+
+  <section>
+    <h2>Antivirus or SmartScreen blocks GSO</h2>
+    <p>New, unsigned Windows apps are often flagged. If you downloaded the file from this site and want to confirm it's safe, contact the developer before running it.</p>
+  </section>
+
+  <section>
+    <h2>Still stuck?</h2>
+    <p>Run this in Command Prompt and send us the output with a description of the problem:</p>
+    <pre><code>GSO.exe --version</code><button class="btn copy-btn" type="button">Copy</button></pre>
+    <p>Email <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a> with what you were doing and what you saw.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>GSO by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script src="../assets/script.js"></script>
+</body>
+</html>
