@@ -17,6 +17,7 @@
   </nav>
 </header>
 
+<div class="split">
 <main>
   <section class="hero">
     <h1>Tools for gamers,<br>built with care.</h1>
@@ -46,6 +47,44 @@
     <p class="muted">Tools should be honest, run on your own machine, and respect your privacy. No accounts, no telemetry, and clear labels on every estimate.</p>
   </section>
 </main>
+
+<aside class="changelog" aria-label="Changelog">
+  <div class="changelog-head">
+    <h3>Changelog</h3>
+    <button type="button" class="changelog-close" aria-label="Close changelog"
+      onclick="this.closest('.split').classList.add('no-aside')">&times;</button>
+  </div>
+  <p class="changelog-version">Version 0.2.0</p>
+
+  <h4>New</h4>
+  <ul class="clean">
+    <li>Detection for Ubisoft Connect, EA App/Origin, Battle.net, Rockstar, and Xbox/Microsoft Store, plus every Steam library</li>
+    <li>Expanded hardware detection: CPU, GPU (including laptops with an integrated and a dedicated GPU), RAM, storage, displays, power plan, and Game Mode</li>
+    <li>Add games by drag-and-drop or file picker, labelled "added by you"</li>
+    <li>Search filters for launcher, engine, and installed games</li>
+    <li>Each setting shows a verified tick, and each card explains what limits its FPS</li>
+    <li>Animations respect Windows' reduced-motion setting</li>
+  </ul>
+
+  <h4>Changed</h4>
+  <ul class="clean">
+    <li>92 settings across 9 games are verified against in-game menus, with source tooltips</li>
+    <li>AI assist is marked "Coming soon" and makes no network requests yet</li>
+  </ul>
+
+  <h4>Fixed</h4>
+  <ul class="clean">
+    <li>Custom-named games could show the wrong detected game</li>
+    <li>Manually added games could disappear after restarting</li>
+    <li>Preset cards could overlap or stay hidden after a rebuild</li>
+  </ul>
+
+  <h4>Removed</h4>
+  <ul class="clean">
+    <li>42 unverified settings were taken out, so some presets have fewer options</li>
+  </ul>
+</aside>
+</div>
 
 <footer>
   <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
