@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GSO by Qeo: Graphics Settings Optimizer</title>
   <meta name="description" content="GSO reads your PC hardware and gives you four graphics settings presets for your installed games.">
-  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="assets/styles.css?v=2">
 </head>
 <body>
 
@@ -68,6 +68,10 @@
   <p>GSO by Qeo &middot; <span data-year></span></p>
 </footer>
 
-<script src="../assets/script.js"></script>
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
 </body>
 </html>
