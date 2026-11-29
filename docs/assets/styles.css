@@ -549,3 +549,17 @@ footer a:hover { color: var(--violet); }
   .hero > * { opacity: 1; transform: none; }
   h1 { background: none; color: var(--text); }
 }
+
+/* Compact notice for the download page */
+.warning.notice {
+  margin: 2.5rem 0 0;
+  padding: 1rem 1.25rem;
+  font-size: 0.9rem;
+}
+.warning.notice .bang {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.85rem;
+}
+.warning.notice ul.clean { margin: 0.4rem 0 0.6rem; }
+.warning.notice ul.clean li { margin-bottom: 0.25rem; }

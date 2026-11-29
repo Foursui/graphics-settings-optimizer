@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qeo: Mouse Sensitivity Converter</title>
+  <meta name="description" content="Convert mouse sensitivity between games, compare eDPI and cm/360, and share a link. No account, no server, no stored personal data.">
+  <link rel="icon" href="data:,">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("qeo-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (error) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="games.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <div class="header-links">
+    <nav aria-label="Main navigation">
+      <a href="index.html" aria-current="page">Sensitivity</a>
+      <a href="../gso/index.html">GSO</a>
+      <a href="mailto:contact.zerosui@gmail.com">Contact</a>
+    </nav>
+    <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main>
+  <noscript>
+    <div class="warning container noscript-warning">
+      <span class="bang">!</span>
+      <p>This calculator needs JavaScript to run. Nothing is uploaded or saved.</p>
+    </div>
+  </noscript>
+
+  <section class="hero">
+    <h1>Same aim.<br>Different game.</h1>
+    <p class="lead">Move your mouse between games without starting over. Convert sensitivity, compare eDPI and cm/360, and keep the setup that feels right.</p>
+    <div class="buttons">
+      <a href="#calculator" class="btn primary">Start converting</a>
+      <a href="#how-it-works" class="btn ghost">How it works &rarr;</a>
+    </div>
+  </section>
+
+  <section class="calculator-section" id="calculator" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Sensitivity converter</h2>
+    <div class="card calculator-card">
+      <form id="converter-form" novalidate autocomplete="off">
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="source-game">Source game</label>
+            <select id="source-game" name="game" required></select>
+          </div>
+
+          <div class="field">
+            <label for="dpi">Mouse DPI</label>
+            <input id="dpi" name="dpi" type="number" min="0" step="any" inputmode="decimal" value="800" required aria-describedby="dpi-hint form-error">
+            <span class="field-hint" id="dpi-hint">Use the DPI set on your mouse or in its software.</span>
+          </div>
+
+          <div class="field">
+            <label for="sensitivity">In-game sensitivity</label>
+            <input id="sensitivity" name="sensitivity" type="number" min="0" step="any" inputmode="decimal" value="1" required aria-describedby="sensitivity-hint form-error">
+            <span class="field-hint" id="sensitivity-hint">Enter the exact value shown in the game.</span>
+          </div>
+
+          <div class="field field-wide" id="fov-field" hidden>
+            <label for="fov">Horizontal field of view</label>
+            <input id="fov" name="fov" type="number" min="1" max="179" step="1" inputmode="decimal" value="90" aria-describedby="fov-hint form-error">
+            <span class="field-hint" id="fov-hint">This game changes its sensitivity scale with FOV.</span>
+          </div>
+        </div>
+
+        <fieldset class="target-fieldset" aria-describedby="target-hint form-error">
+          <legend>Target games</legend>
+          <div class="target-grid" id="target-games"></div>
+          <span class="field-hint" id="target-hint">Choose one or more games. The source game is disabled.</span>
+        </fieldset>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+      </form>
+
+      <div class="warning">
+        <span class="bang">!</span>
+        <p><strong>Hipfire conversions only.</strong> Aimed and scoped sensitivity often uses a separate multiplier, so these results do not convert ADS or zoom.</p>
+      </div>
+
+      <div class="result-state" id="result-state">
+        <p>Enter a valid DPI and sensitivity to see your conversions.</p>
+      </div>
+
+      <div id="results-region" hidden>
+        <div class="results-grid grid" id="results-grid" aria-live="polite" aria-label="Conversion results"></div>
+
+        <div class="share-bar">
+          <div class="share-field">
+            <label for="share-url">Share link</label>
+            <input id="share-url" type="text" readonly spellcheck="false" aria-describedby="share-hint copy-status">
+            <span class="field-hint" id="share-hint">The inputs are encoded in the link. There is no server or saved entry.</span>
+          </div>
+          <div class="share-actions">
+            <button type="button" class="btn primary" id="copy-result">Copy result</button>
+            <button type="button" class="btn" id="copy-link">Copy link</button>
+          </div>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <details class="sources">
+        <summary>Conversion data and sources</summary>
+        <p class="muted">Factors were checked on 29 November 2026. Each result uses hipfire rotation at the target game's default FOV; games that scale with FOV use the source FOV entered above.</p>
+        <ul class="source-list" id="source-list"></ul>
+      </details>
+
+      <p class="calculator-note">No account, no signup, no analytics. Only your light or dark theme choice is stored on this device.</p>
+    </div>
+  </section>
+
+  <section id="how-it-works" aria-labelledby="how-title">
+    <h2 id="how-title">A clean conversion in three steps</h2>
+    <ol class="steps">
+      <li><strong>Read the game, not the mouse slider.</strong> Use the numeric sensitivity from the game's settings and keep any raw-input or acceleration option off.</li>
+      <li><strong>Match the distance.</strong> The converter keeps the physical mouse movement needed for a full turn the same, rather than assuming equal sensitivity numbers mean equal aim.</li>
+      <li><strong>Test the feel.</strong> Try the result in a practice range, then make small adjustments. A conversion is a starting point, not a promise of identical muscle memory.</li>
+    </ol>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions, answered</h2>
+
+    <details>
+      <summary>What is eDPI?</summary>
+      <div class="faq-answer">
+        <p>eDPI means effective dots per inch. Multiply your mouse DPI by your in-game sensitivity: 800 DPI at 0.5 sensitivity gives an eDPI of 400. It is useful for comparing setups inside one game, but equal eDPI in two different games does not guarantee the same mouse movement.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>What does cm/360 mean?</summary>
+      <div class="faq-answer">
+        <p>It is the distance, in centimetres, your mouse must travel to turn the character through 360 degrees. A lower number means less physical movement for the same turn. This calculator keeps that distance consistent across the selected games.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>How do I measure my in-game sensitivity?</summary>
+      <div class="faq-answer">
+        <p>Open the game's mouse or controller settings and record the numeric sensitivity exactly as shown. Turn off raw input, mouse acceleration, and any extra sensitivity multiplier. If the game only exposes a slider, use its documented numeric or configuration value instead of estimating a number.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Why do games use different sensitivity scales?</summary>
+      <div class="faq-answer">
+        <p>Each engine decides how many degrees the view rotates for one mouse count. Some games also change that rotation when you change FOV. The converter uses a verified rotation factor for each game, so a sensitivity of 1 in one title does not have to equal 1 in another.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>How do DPI and sensitivity work together?</summary>
+      <div class="faq-answer">
+        <p>DPI controls how many counts your mouse reports per inch; sensitivity controls how strongly the game responds to those counts. Doubling either one has the same effect on your eDPI. Lower DPI with higher sensitivity can feel different even when the product is the same.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Does this convert scoped or aimed sensitivity?</summary>
+      <div class="faq-answer">
+        <p>No. Many games apply a separate multiplier when you aim down sights or use a scope. The results here cover ordinary hipfire movement only, so do not use them as ADS or scope conversions.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>What is included in a shared link?</summary>
+      <div class="faq-answer">
+        <p>Only the source game, DPI, sensitivity, relevant FOV, and selected target games. Those values are encoded in the URL hash and restored in your browser. No personal data is sent anywhere, and opening a link does not save your inputs.</p>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>Sensitivity by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
+</body>
+</html>
