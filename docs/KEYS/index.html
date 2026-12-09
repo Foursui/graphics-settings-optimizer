@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="https://foursui.github.io/graphics-settings-optimizer/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keyboard Ghosting and Key Rollover Tester by Qeo</title>
+  <meta name="description" content="Hold several keys and see which ones the browser reports at the same time. Reports what the browser received, not what the keyboard hardware can do.">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("qeo-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (error) {}
+  </script>
+  <style>
+    .header-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem 1.6rem; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+    .theme-toggle { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+    h1 { font-size: clamp(2.1rem, 5.5vw, 4.4rem); }
+
+    #limits, #how, #tester, #results, #why, #faq, #sources { scroll-margin-top: 6rem; }
+
+    .src { margin: 0.7rem 0 0; font-size: 0.85rem; color: var(--muted); max-width: 46rem; }
+
+    .tester {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 1.85rem;
+      margin: 2rem 0;
+      contain: layout paint;
+    }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0 0 0.9rem; }
+    .controls .btn { padding: 0.7rem 1.4rem; }
+    .status { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    .testpad {
+      margin-top: 1.1rem;
+      padding: 1rem;
+      background: var(--bg);
+      border: 2px dashed var(--border-strong);
+      border-radius: 16px;
+    }
+    .testpad:focus-visible {
+      outline: 2px solid var(--violet);
+      outline-offset: 3px;
+      border-color: var(--violet);
+    }
+    .pad-hint { margin: 0 0 0.2rem; font-size: 0.9rem; color: var(--muted); }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+    }
+    .key {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      min-height: 3.9rem;
+      padding: 0.3rem 0.2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      contain: layout paint;
+      transition: none;
+    }
+    .key-label {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      line-height: 1.1;
+    }
+    .key-code {
+      font-family: "Consolas", "SFMono-Regular", monospace;
+      font-size: 0.66rem;
+      color: var(--muted);
+      text-align: center;
+      overflow-wrap: anywhere;
+      line-height: 1.2;
+    }
+    .key.space { grid-column: span 2; }
+    .key.is-held {
+      background: color-mix(in srgb, var(--amber) 18%, var(--surface));
+      border-color: var(--amber);
+      box-shadow: inset 0 0 0 1px var(--amber);
+    }
+    .key.is-held .key-code { color: var(--text); }
+
+    .result-line {
+      margin: 1.3rem 0 0.3rem;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .result-line strong { color: var(--violet); }
+    .result-note { margin: 0; font-size: 0.9rem; color: var(--muted); max-width: 46rem; }
+
+    .combos-wrap { margin-top: 1.4rem; }
+    .combos-wrap h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+    .combo-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      list-style: none;
+      padding: 0;
+      margin: 0.6rem 0 0;
+    }
+    .combo-item {
+      background: var(--pill);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.8rem;
+      font-size: 0.9rem;
+    }
+    .combo-empty { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.95rem; }
+    .combo-empty[hidden] { display: none; }
+
+    .noscript {
+      margin: 1.1rem 0 0;
+      padding: 1rem 1.25rem;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      border-radius: 14px;
+    }
+    .noscript p { margin: 0; }
+
+    @media (max-width: 1040px) {
+      #limits, #how, #tester, #results, #why, #faq, #sources { scroll-margin-top: 7.5rem; }
+    }
+    @media (max-width: 1000px) {
+      #limits, #how, #tester, #results, #why, #faq, #sources { scroll-margin-top: 9rem; }
+    }
+    @media (max-width: 640px) {
+      .header-links, nav { justify-content: center; }
+      .header-links { gap: 0.5rem 0.9rem; }
+      #limits, #how, #tester, #results, #why, #faq, #sources { scroll-margin-top: 14.5rem; }
+      .tester { padding: 1.25rem; }
+      .testpad { padding: 0.75rem; }
+      .keys { grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); gap: 0.4rem; }
+      .key { min-height: 3.5rem; }
+      .key-code { font-size: 0.58rem; }
+      .result-line { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <div class="header-links">
+    <nav>
+      <a href="index.html" aria-current="page">Keys</a>
+      <a href="../gso/index.html">GSO</a>
+      <a href="../GSG/index.html">Glossary</a>
+      <a href="../FOV/index.html">FOV</a>
+      <a href="../COLOR/index.html">Calibration</a>
+      <a href="../POLLING/index.html">Polling</a>
+      <a href="../AUDIO/index.html">Audio</a>
+      <a href="../REFRESH/index.html">Refresh</a>
+      <a href="mailto:contact.zerosui@gmail.com">Contact</a>
+    </nav>
+    <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Keyboard Ghosting and Key Rollover Tester</h1>
+    <p class="lead">Hold several keys at once. The page lights each key the browser reports while it stays down, then shows the largest group and every combination it received.</p>
+    <div class="buttons">
+      <a href="#tester" class="btn primary">Open the test area</a>
+      <a href="#limits" class="btn ghost">Read the limits &rarr;</a>
+    </div>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What this page can and cannot tell you</h2>
+    <div class="warning">
+      <span class="bang">!</span>
+      <p><strong>This page reports what the browser received, not what the keyboard can do.</strong> A key that fails here may still work in a game. A key that passes here does not prove full rollover.</p>
+    </div>
+    <p>Key presses reach the browser after your keyboard's firmware and your operating system have handled them. Many keyboards, drivers, and system layers change what arrives.</p>
+    <p>Treat the result as one check of this browser, on this operating system, with this keyboard, in this session. Ghosting is an effect inside a keyboard's switch matrix. This page cannot see that matrix, so it cannot name the cause of a missing key.</p>
+    <p>For a definitive answer about your model, use a dedicated hardware tester or the manufacturer's documentation.</p>
+    <p class="src">Sources: MDN, KeyboardEvent and KeyboardEvent.code, checked 2026-12-09, for how key events arrive and how physical keys are named; Wikipedia, Key rollover, checked 2026-12-09, for the matrix background. The claim that one passing test does not prove full rollover is this page's own limit: checked: null.</p>
+  </section>
+
+  <section id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How to run it</h2>
+    <ol class="steps">
+      <li><strong>Press Start test.</strong> Focus moves to the key area. The test listens only while that area has focus.</li>
+      <li><strong>Hold two, three, or more keys.</strong> Each watched key lights while the browser reports it down. Auto-repeat is ignored, so a held key is counted once.</li>
+      <li><strong>Read the result.</strong> The page shows the largest number of keys seen at once and the combinations it received.</li>
+      <li><strong>Press Reset to clear it all.</strong> Nothing is stored or sent. Reloading the page also clears everything.</li>
+    </ol>
+    <p>The page watches 31 keys: A to Z, Space, and the four arrow keys. Other keys, including Ctrl, Alt, Shift, and the Windows key, are ignored so that browser shortcuts keep working.</p>
+    <p>Tiles are named by physical position, the way <code>event.code</code> reports a key. On a non-US layout, the letter printed on a key may not match its code. For example, on an AZERTY keyboard the key printed A reports <code>KeyQ</code>, because it sits in the US Q position.</p>
+    <p class="src">Sources: MDN, KeyboardEvent.code and KeyboardEvent.repeat, checked 2026-12-09, for physical key names, layout independence, and auto-repeat. The choice to watch only 31 keys is this page's own limit: checked: null.</p>
+  </section>
+
+  <section id="tester" aria-labelledby="tester-title">
+    <h2 id="tester-title">The test area</h2>
+    <p>Press Start test, then hold keys in the dashed area. Clicking a button or anywhere outside the area stops the test.</p>
+    <div class="tester">
+      <div class="controls">
+        <button type="button" class="btn primary" id="start-stop">Start test</button>
+        <button type="button" class="btn" id="reset">Reset</button>
+      </div>
+      <p class="status" id="status" aria-live="polite">Test is stopped. Press Start test, then hold keys in the area.</p>
+      <div class="testpad" id="testpad" tabindex="0" aria-label="Keyboard test area" aria-describedby="pad-hint">
+        <p class="pad-hint" id="pad-hint">Focus stays in this area while the test runs. Press and hold keys here.</p>
+        <div class="keys">
+          <span class="key" data-code="KeyA"><span class="key-label">A</span><span class="key-code">KeyA</span></span>
+          <span class="key" data-code="KeyB"><span class="key-label">B</span><span class="key-code">KeyB</span></span>
+          <span class="key" data-code="KeyC"><span class="key-label">C</span><span class="key-code">KeyC</span></span>
+          <span class="key" data-code="KeyD"><span class="key-label">D</span><span class="key-code">KeyD</span></span>
+          <span class="key" data-code="KeyE"><span class="key-label">E</span><span class="key-code">KeyE</span></span>
+          <span class="key" data-code="KeyF"><span class="key-label">F</span><span class="key-code">KeyF</span></span>
+          <span class="key" data-code="KeyG"><span class="key-label">G</span><span class="key-code">KeyG</span></span>
+          <span class="key" data-code="KeyH"><span class="key-label">H</span><span class="key-code">KeyH</span></span>
+          <span class="key" data-code="KeyI"><span class="key-label">I</span><span class="key-code">KeyI</span></span>
+          <span class="key" data-code="KeyJ"><span class="key-label">J</span><span class="key-code">KeyJ</span></span>
+          <span class="key" data-code="KeyK"><span class="key-label">K</span><span class="key-code">KeyK</span></span>
+          <span class="key" data-code="KeyL"><span class="key-label">L</span><span class="key-code">KeyL</span></span>
+          <span class="key" data-code="KeyM"><span class="key-label">M</span><span class="key-code">KeyM</span></span>
+          <span class="key" data-code="KeyN"><span class="key-label">N</span><span class="key-code">KeyN</span></span>
+          <span class="key" data-code="KeyO"><span class="key-label">O</span><span class="key-code">KeyO</span></span>
+          <span class="key" data-code="KeyP"><span class="key-label">P</span><span class="key-code">KeyP</span></span>
+          <span class="key" data-code="KeyQ"><span class="key-label">Q</span><span class="key-code">KeyQ</span></span>
+          <span class="key" data-code="KeyR"><span class="key-label">R</span><span class="key-code">KeyR</span></span>
+          <span class="key" data-code="KeyS"><span class="key-label">S</span><span class="key-code">KeyS</span></span>
+          <span class="key" data-code="KeyT"><span class="key-label">T</span><span class="key-code">KeyT</span></span>
+          <span class="key" data-code="KeyU"><span class="key-label">U</span><span class="key-code">KeyU</span></span>
+          <span class="key" data-code="KeyV"><span class="key-label">V</span><span class="key-code">KeyV</span></span>
+          <span class="key" data-code="KeyW"><span class="key-label">W</span><span class="key-code">KeyW</span></span>
+          <span class="key" data-code="KeyX"><span class="key-label">X</span><span class="key-code">KeyX</span></span>
+          <span class="key" data-code="KeyY"><span class="key-label">Y</span><span class="key-code">KeyY</span></span>
+          <span class="key" data-code="KeyZ"><span class="key-label">Z</span><span class="key-code">KeyZ</span></span>
+          <span class="key space" data-code="Space"><span class="key-label">Space</span><span class="key-code">Space</span></span>
+          <span class="key" data-code="ArrowLeft"><span class="key-label">&larr;</span><span class="key-code">ArrowLeft</span></span>
+          <span class="key" data-code="ArrowUp"><span class="key-label">&uarr;</span><span class="key-code">ArrowUp</span></span>
+          <span class="key" data-code="ArrowDown"><span class="key-label">&darr;</span><span class="key-code">ArrowDown</span></span>
+          <span class="key" data-code="ArrowRight"><span class="key-label">&rarr;</span><span class="key-code">ArrowRight</span></span>
+        </div>
+      </div>
+      <p class="result-line" id="max-line">Maximum keys seen at once: <strong id="max-value">0</strong></p>
+      <p class="result-note">One session in this browser. No keyboard model, port, or game is tested.</p>
+      <div class="combos-wrap">
+        <h3>Combinations received</h3>
+        <ul class="combo-list" id="combo-list" aria-live="polite"></ul>
+        <p class="combo-empty" id="combo-empty">No combination of two or more keys yet.</p>
+      </div>
+      <noscript>
+        <div class="noscript"><p>The test needs JavaScript. The instructions and limits on this page still apply, and the key list above is still a useful reference.</p></div>
+      </noscript>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="results-title">
+    <h2 id="results-title">How to read the result</h2>
+    <p>The maximum is the largest number of watched keys the browser reported as down at the same time. Auto-repeat does not raise it. A held key counts once.</p>
+    <p>The list shows each set of two or more keys that arrived together, in the order you pressed them. Repeating the same set does not add a second entry.</p>
+    <p>If you held three keys and the page lists two, the third key was not received by the browser in this test. That result alone does not show what your keyboard can do. Try the same keys in a different order, move the keyboard to a different USB port, or use a dedicated hardware tester. For a firm answer, check the manufacturer's documentation for your model.</p>
+    <p>This page never says your keyboard has or lacks ghosting. It only reports the combinations that arrived and the ones that did not.</p>
+    <p class="src">Source: Wikipedia, Key rollover, checked 2026-12-09, for why some key combinations are dropped and why the failing set can differ between models. The retry advice and the rule against a hardware verdict are this page's own limits: checked: null.</p>
+  </section>
+
+  <section id="why" aria-labelledby="why-title">
+    <h2 id="why-title">Why combinations can fail</h2>
+    <p>Most keyboards scan keys through a grid called a matrix. Without a diode on every switch, three keys in the wrong positions can create a false fourth key or make the controller drop the third one.</p>
+    <p>Some keyboards show the first problem, called ghosting. Many modern keyboards catch it and ignore the third key instead, which is called jamming. Which keys jam depends on the model.</p>
+    <p>A diode on each switch fixes both. Some gaming keyboards fit diodes only to common gaming keys such as WASD and the arrows.</p>
+    <p>Above the keyboard, the USB boot protocol in a BIOS is limited to eight modifier keys and six key codes. Normal operating systems use the HID report protocol, which has no such count limit. The HID specification still sets no rollover requirement, so a low-end keyboard can keep its own limits.</p>
+    <p>Your operating system, keyboard layout, and browser sit in the path too. They can change or drop a key before a web page sees it.</p>
+    <p class="src">Source: Wikipedia, Key rollover, checked 2026-12-09, for matrix scanning, ghosting, jamming, diodes, and the USB report limit. The claim that your OS and browser can also drop a key is this page's own limit: checked: null.</p>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions</h2>
+
+    <details>
+      <summary>I saw eight keys at once. Does that mean my keyboard is 8-key rollover?</summary>
+      <p>No. The number describes one moment in this browser. It is not a hardware rating, and other key combinations can still fail. Key rollover figures from a manufacturer come from testing the keyboard itself.</p>
+      <p class="src">Source: Wikipedia, Key rollover, checked 2026-12-09, for the definition of n-key rollover. The point that one browser result is not a rating is this page's own limit: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>I held three keys and only two were received. Is my keyboard broken?</summary>
+      <p>Not necessarily. The third key was not received by the browser in this test. That can come from the keyboard matrix, a USB detail, the operating system, or the browser. Try the same keys in a different order, try another USB port, and then try a dedicated tester if the result matters to you.</p>
+      <p class="src">Source: Wikipedia, Key rollover, checked 2026-12-09, for matrix jamming and dropped keys. The retry steps are this page's own advice: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Why do Ctrl, Alt, Shift, and the Windows key not light up?</summary>
+      <p>The page watches 31 keys: letters, Space, and arrows. Modifier keys are left out so the test does not interfere with browser and system shortcuts. A combo that uses a modifier is not counted here.</p>
+      <p class="src">Source: MDN, KeyboardEvent.code, checked 2026-12-09, for how physical keys are named. The choice to watch only 31 keys is this page's own limit: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Why is the code name different from the letter on my key?</summary>
+      <p>The code names a physical position, not a character. On an AZERTY keyboard, the key printed A can still report <code>KeyQ</code>. The browser event also carries a layout-dependent key value, but this page uses the physical code so the tiles stay in the same place.</p>
+      <p class="src">Source: MDN, KeyboardEvent.code, checked 2026-12-09, for physical position and layout independence.</p>
+    </details>
+
+    <details>
+      <summary>Does this page detect ghosting?</summary>
+      <p>It can show that a key was not received. It cannot show why. Ghosting happens inside the keyboard matrix, while a missing key can also come from jamming, a USB limit, the operating system, or the browser. Use a hardware tester for a cause.</p>
+      <p class="src">Source: Wikipedia, Key rollover, checked 2026-12-09, for ghosting and jamming inside the matrix. The claim that the browser cannot identify the cause is this page's own limit: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Why did all the keys clear when I clicked somewhere else?</summary>
+      <p>The test listens only while the key area has focus. Clicking a button or another part of the page stops it and releases every key. If the window loses focus, held keys are released too. There is no background listener and nothing is logged after the test stops.</p>
+      <p class="src">Source: MDN, Element blur event, checked 2026-12-09, for focus loss. The choice to stop and release on focus loss is this page's own behavior: checked: null.</p>
+    </details>
+  </section>
+
+  <section id="sources" aria-labelledby="sources-title">
+    <h2 id="sources-title">Sources</h2>
+    <ul class="clean">
+      <li>MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent">KeyboardEvent</a>, checked 2026-12-09.</li>
+      <li>MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code">KeyboardEvent.code</a>, checked 2026-12-09.</li>
+      <li>MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/repeat">KeyboardEvent.repeat</a>, checked 2026-12-09.</li>
+      <li>MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/blur_event">Element: blur event</a>, checked 2026-12-09.</li>
+      <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Key_rollover">Key rollover</a> (the keyboard ghosting page redirects here), checked 2026-12-09.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>Keyboard Rollover Tester by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script>
+  const THEME_KEY = "qeo-theme";
+  const themeToggle = document.getElementById("theme-toggle");
+  const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+  const pad = document.getElementById("testpad");
+  const startStop = document.getElementById("start-stop");
+  const resetButton = document.getElementById("reset");
+  const statusLine = document.getElementById("status");
+  const maxValue = document.getElementById("max-value");
+  const comboList = document.getElementById("combo-list");
+  const comboEmpty = document.getElementById("combo-empty");
+
+  const tileByCode = new Map();
+  const labelByCode = new Map();
+  Array.prototype.forEach.call(document.querySelectorAll(".key[data-code]"), function (tile) {
+    const code = tile.getAttribute("data-code");
+    tileByCode.set(code, tile);
+    labelByCode.set(code, tile.querySelector(".key-label").textContent);
+  });
+
+  const held = new Set();
+  const seenCombos = new Set();
+  let maxHeld = 0;
+  let active = false;
+
+  function activeTheme() {
+    const savedTheme = document.documentElement.getAttribute("data-theme");
+    return savedTheme === "light" || savedTheme === "dark"
+      ? savedTheme
+      : colorSchemeQuery.matches ? "dark" : "light";
+  }
+
+  function syncThemeToggle() {
+    const theme = activeTheme();
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    themeToggle.textContent = nextTheme === "dark" ? "Dark" : "Light";
+    themeToggle.setAttribute("aria-label", "Switch to " + nextTheme + " theme");
+    themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+    themeToggle.title = "Switch to " + nextTheme + " theme";
+  }
+
+  themeToggle.addEventListener("click", function () {
+    const nextTheme = activeTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", nextTheme);
+    try {
+      localStorage.setItem(THEME_KEY, nextTheme);
+    } catch (error) {}
+    syncThemeToggle();
+  });
+
+  colorSchemeQuery.addEventListener("change", function () {
+    const savedTheme = document.documentElement.getAttribute("data-theme");
+    if (savedTheme !== "light" && savedTheme !== "dark") syncThemeToggle();
+  });
+
+  syncThemeToggle();
+
+  function recordCombo() {
+    if (held.size < 2) return;
+    const codes = Array.from(held);
+    const signature = codes.slice().sort().join("|");
+    if (seenCombos.has(signature)) return;
+    seenCombos.add(signature);
+    const item = document.createElement("li");
+    item.className = "combo-item";
+    const labels = [];
+    codes.forEach(function (code) {
+      labels.push(labelByCode.get(code) || code);
+    });
+    item.textContent = labels.join(" + ");
+    comboList.appendChild(item);
+    comboEmpty.hidden = true;
+  }
+
+  function pressKey(code) {
+    if (held.has(code)) return;
+    held.add(code);
+    tileByCode.get(code).classList.add("is-held");
+    if (held.size > maxHeld) {
+      maxHeld = held.size;
+      maxValue.textContent = String(maxHeld);
+    }
+    recordCombo();
+  }
+
+  function releaseKey(code) {
+    if (!held.has(code)) return;
+    held.delete(code);
+    const tile = tileByCode.get(code);
+    if (tile) tile.classList.remove("is-held");
+  }
+
+  function releaseAll() {
+    Array.from(held).forEach(releaseKey);
+  }
+
+  function onKeyDown(event) {
+    if (!active || document.activeElement !== pad) return;
+    const isSpace = event.code === "Space";
+    const isArrow = event.code.indexOf("Arrow") === 0;
+    if ((isSpace || isArrow) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+    }
+    if (!tileByCode.has(event.code)) return;
+    if (event.repeat) return;
+    pressKey(event.code);
+  }
+
+  function onKeyUp(event) {
+    if (!active) return;
+    if (!tileByCode.has(event.code)) return;
+    releaseKey(event.code);
+  }
+
+  function onWindowBlur() {
+    releaseAll();
+  }
+
+  function startTest() {
+    active = true;
+    startStop.textContent = "Stop test";
+    statusLine.textContent = "Test running. Hold two or more watched keys in the area.";
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onWindowBlur);
+    pad.focus({ preventScroll: true });
+    if (document.activeElement !== pad) pad.focus();
+  }
+
+  function stopTest(message) {
+    if (!active) return;
+    active = false;
+    document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("keyup", onKeyUp);
+    window.removeEventListener("blur", onWindowBlur);
+    releaseAll();
+    startStop.textContent = "Start test";
+    if (message) statusLine.textContent = message;
+  }
+
+  startStop.addEventListener("mousedown", function (event) {
+    event.preventDefault();
+  });
+  resetButton.addEventListener("mousedown", function (event) {
+    event.preventDefault();
+  });
+
+  startStop.addEventListener("click", function () {
+    if (active) {
+      stopTest("Test stopped.");
+    } else {
+      startTest();
+    }
+  });
+
+  resetButton.addEventListener("click", function () {
+    stopTest();
+    held.clear();
+    seenCombos.clear();
+    maxHeld = 0;
+    maxValue.textContent = "0";
+    comboList.textContent = "";
+    comboEmpty.hidden = false;
+    statusLine.textContent = "Test reset. Press Start test to begin again.";
+  });
+
+  pad.addEventListener("focusout", function () {
+    if (active) stopTest("Test stopped because focus left the key area.");
+  });
+
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
+</body>
+</html>

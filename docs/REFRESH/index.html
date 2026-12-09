@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="https://foursui.github.io/graphics-settings-optimizer/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refresh Rate Latency Comparison by Qeo</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("qeo-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (error) {}
+  </script>
+  <style>
+    .header-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem 1.6rem; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+    .theme-toggle { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+    #scope, #math, #calculator, #gain, #fps-limit, #vrr, #limits, #faq { scroll-margin-top: 6rem; }
+
+    .src { margin: 0.7rem 0 0; font-size: 0.85rem; color: var(--muted); max-width: 46rem; }
+
+    .calc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 1.85rem;
+      margin: 2rem 0;
+      contain: layout paint;
+    }
+    .calc h3 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+
+    .rates { border: 0; padding: 0; margin: 0; min-width: 0; }
+    .rates legend { padding: 0; margin-bottom: 0.7rem; font-weight: 600; }
+    .rate-picks { display: flex; flex-wrap: wrap; gap: 0.55rem 1.3rem; margin: 0 0 0.9rem; }
+    .rate-picks label { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.95rem; }
+    .rate-picks input { width: 1.05rem; height: 1.05rem; accent-color: var(--violet); }
+    #custom-picks:empty { display: none; }
+
+    .rate-add { display: grid; gap: 0.4rem; max-width: 24rem; margin-bottom: 0.5rem; }
+    .rate-add label { font-size: 0.95rem; font-weight: 600; }
+    .rate-add-row { display: flex; align-items: stretch; gap: 0.6rem; }
+    .rate-add-row input {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .rate-add .hint { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+    .custom-chip { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .chip-remove {
+      font: inherit;
+      line-height: 1;
+      width: 1.6rem;
+      height: 1.6rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip-remove:hover { color: var(--text); border-color: var(--text); }
+    .chip-remove:focus-visible,
+    .rate-add input:focus-visible,
+    .rate-picks input:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+    .table-wrap { overflow-x: auto; margin-top: 1.3rem; }
+    .calc-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .calc-table th, .calc-table td { text-align: left; padding: 0.55rem 0.9rem 0.55rem 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    .calc-table thead th { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .calc-table tbody th { font-weight: 600; }
+    .calc-table td { color: var(--muted); }
+    .calc-table tr:last-child th, .calc-table tr:last-child td { border-bottom: 0; }
+
+    .calc-out {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+      margin-top: 1.6rem;
+      padding-top: 1.6rem;
+      border-top: 1px solid var(--border);
+    }
+    .calc-kicker { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+    .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; margin-top: 1rem; }
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .field label { font-size: 0.95rem; font-weight: 600; }
+    .field input, .field select {
+      width: 100%;
+      font: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+    .field .hint { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+    .calc-detail { margin: 0.9rem 0 0; color: var(--muted); }
+    .calc-detail[hidden] { display: none; }
+    .calc-error { margin: 0.8rem 0 0; color: var(--text); border-left: 3px solid var(--rose); padding-left: 0.65rem; font-weight: 600; }
+    .calc-error[hidden] { display: none; }
+
+    .calc-formula { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; }
+    .calc-formula p { margin: 0; }
+    .calc-formula-title { font-weight: 600; font-size: 0.95rem; }
+    .calc-formula-line { margin-top: 0.5rem; font-size: 0.95rem; color: var(--muted); }
+    .calc-formula-line strong { color: var(--text); }
+
+    .fps-panel { margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--border); }
+    .fps-panel > p { max-width: 48rem; }
+    .fps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.2rem; margin-top: 1.1rem; }
+    .fps-line { margin: 1.1rem 0 0; font-variant-numeric: tabular-nums; }
+    .fps-line[hidden] { display: none; }
+    .fps-line strong { color: var(--text); }
+
+    @media (max-width: 1040px) {
+      #scope, #math, #calculator, #gain, #fps-limit, #vrr, #limits, #faq { scroll-margin-top: 7.5rem; }
+    }
+    @media (max-width: 820px) {
+      .calc-out { grid-template-columns: 1fr; }
+      .compare-grid, .fps-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .header-links, nav { justify-content: center; }
+      .header-links { gap: 0.5rem 0.9rem; }
+      #scope, #math, #calculator, #gain, #fps-limit, #vrr, #limits, #faq { scroll-margin-top: 14.5rem; }
+      .calc { padding: 1.25rem; }
+      .calc-table th, .calc-table td { font-size: 0.88rem; padding-right: 0.6rem; }
+      .rate-add-row { flex-wrap: wrap; }
+      .rate-add-row input { flex-basis: 8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <div class="header-links">
+    <nav>
+      <a href="index.html" aria-current="page">Refresh</a>
+      <a href="../gso/index.html">GSO</a>
+      <a href="../GSG/index.html">Glossary</a>
+      <a href="../FOV/index.html">FOV</a>
+      <a href="../COLOR/index.html">Calibration</a>
+      <a href="../POLLING/index.html">Polling</a>
+      <a href="../AUDIO/index.html">Audio</a>
+      <a href="mailto:contact.zerosui@gmail.com">Contact</a>
+    </nav>
+    <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Refresh Rate Latency Comparison</h1>
+    <p class="lead">A 144 Hz display shows a new frame every 6.944 ms. A 240 Hz display shows one every 4.167 ms. This page puts those windows side by side at common rates and shows the gap between them.</p>
+    <div class="buttons">
+      <a href="#calculator" class="btn primary">Open the calculator</a>
+      <a href="#scope" class="btn ghost">What this page is not &rarr;</a>
+    </div>
+  </section>
+
+  <section id="scope" aria-labelledby="scope-title">
+    <h2 id="scope-title">What this page is not</h2>
+    <p>Every number here is math, not a measurement. A frame time is 1000 divided by the refresh rate. That is all the display part of the calculator knows.</p>
+    <p>A higher refresh rate shortens how long a frame stays on screen. It does not remove delay from the game engine, the mouse, the display's own processing, or frames waiting in a queue.</p>
+    <p>The real gain depends on the frames your PC actually delivers. A 240 Hz panel does not turn a 90 FPS game into 240 FPS, and the raw numbers will overstate the gain if they are read that way.</p>
+    <p>Display processing, panel response time, and VRR settings change what you see on a real monitor. None of them is measured here.</p>
+    <p class="src">Source: Wikipedia, Refresh rate and Frame rate, checked 2026-12-09, for the definitions of refresh rate and frame rate. Real delay from each stage is not measured here: checked: null.</p>
+  </section>
+
+  <section id="math" aria-labelledby="math-title">
+    <h2 id="math-title">What the numbers mean</h2>
+    <p>Refresh rate is how many times per second a display shows a new image. At 60 Hz it can show one every 16.667 ms. At 144 Hz it can show one every 6.944 ms.</p>
+    <p>The frame time is the window for one frame. One second is 1000 ms, so 1000 &divide; refresh rate gives that window in milliseconds. A higher rate leaves less time per frame. Shorter windows, not faster rendering.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>The formula</h3>
+        <p><strong>frame time (ms) = 1000 &divide; refresh rate (Hz)</strong></p>
+        <p>Divide by the rate and you get the time one frame can occupy before the next update.</p>
+      </div>
+      <div class="card">
+        <h3>Examples to check</h3>
+        <ul class="clean">
+          <li>60 Hz: 16.667 ms</li>
+          <li>144 Hz: 6.944 ms</li>
+          <li>240 Hz: 4.167 ms</li>
+          <li>360 Hz: 2.778 ms</li>
+          <li>144 Hz to 240 Hz: 2.778 ms shorter</li>
+        </ul>
+      </div>
+    </div>
+    <p class="src">Source: Wikipedia, Refresh rate, checked 2026-12-09. The frame times and the gap are arithmetic, checked 2026-12-09.</p>
+  </section>
+
+  <section id="calculator" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">The calculator</h2>
+    <p>All seven common rates start selected. Uncheck what you do not need, add your own value, and read the table. Each row shows one frame's display time, then how much shorter it is than the next lower selected rate.</p>
+
+    <div class="calc">
+      <fieldset class="rates">
+        <legend>Refresh rates in the table</legend>
+        <div class="rate-picks" id="preset-picks">
+          <label><input type="checkbox" class="rate-check" value="60" checked> 60 Hz</label>
+          <label><input type="checkbox" class="rate-check" value="75" checked> 75 Hz</label>
+          <label><input type="checkbox" class="rate-check" value="120" checked> 120 Hz</label>
+          <label><input type="checkbox" class="rate-check" value="144" checked> 144 Hz</label>
+          <label><input type="checkbox" class="rate-check" value="165" checked> 165 Hz</label>
+          <label><input type="checkbox" class="rate-check" value="240" checked> 240 Hz</label>
+          <label><input type="checkbox" class="rate-check" value="360" checked> 360 Hz</label>
+        </div>
+        <div class="rate-add">
+          <label for="custom-rate">Add another rate</label>
+          <div class="rate-add-row">
+            <input id="custom-rate" type="number" inputmode="decimal" min="1" max="1000" step="1" placeholder="e.g. 90">
+            <button type="button" class="btn ghost" id="add-rate">Add rate</button>
+          </div>
+          <p class="hint">Any value from 1 to 1000 Hz. Decimals are fine.</p>
+          <p class="calc-error" id="rate-error" role="alert" hidden></p>
+        </div>
+        <div class="rate-picks" id="custom-picks"></div>
+      </fieldset>
+
+      <div class="table-wrap">
+        <table class="calc-table">
+          <thead>
+            <tr>
+              <th scope="col">Rate (Hz)</th>
+              <th scope="col">Frame time (ms)</th>
+              <th scope="col">Gap to lower rate (ms)</th>
+            </tr>
+          </thead>
+          <tbody id="rate-rows">
+            <tr><th scope="row">60</th><td>16.667</td><td>Baseline</td></tr>
+            <tr><th scope="row">75</th><td>13.333</td><td>3.333</td></tr>
+            <tr><th scope="row">120</th><td>8.333</td><td>5.000</td></tr>
+            <tr><th scope="row">144</th><td>6.944</td><td>1.389</td></tr>
+            <tr><th scope="row">165</th><td>6.061</td><td>0.884</td></tr>
+            <tr><th scope="row">240</th><td>4.167</td><td>1.894</td></tr>
+            <tr><th scope="row">360</th><td>2.778</td><td>1.389</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc-out">
+        <div>
+          <p class="calc-kicker">Estimate from formula</p>
+          <div class="compare-grid">
+            <div class="field">
+              <label for="rate-a">First rate (Hz)</label>
+              <select id="rate-a">
+                <option value="60">60 Hz</option>
+                <option value="75">75 Hz</option>
+                <option value="120">120 Hz</option>
+                <option value="144" selected>144 Hz</option>
+                <option value="165">165 Hz</option>
+                <option value="240">240 Hz</option>
+                <option value="360">360 Hz</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rate-b">Second rate (Hz)</label>
+              <select id="rate-b">
+                <option value="60">60 Hz</option>
+                <option value="75">75 Hz</option>
+                <option value="120">120 Hz</option>
+                <option value="144">144 Hz</option>
+                <option value="165">165 Hz</option>
+                <option value="240" selected>240 Hz</option>
+                <option value="360">360 Hz</option>
+              </select>
+            </div>
+          </div>
+          <p class="calc-detail" id="compare-detail">Frame time at 144 Hz: 6.944 ms. At 240 Hz: 4.167 ms. The faster rate is 2.778 ms shorter per frame.</p>
+          <p class="calc-formula-line" id="compare-line">1000 &divide; 144 = 6.944 ms at 144 Hz. 1000 &divide; 240 = 4.167 ms at 240 Hz.</p>
+          <p class="calc-error" id="compare-error" role="alert" hidden></p>
+        </div>
+        <div class="calc-formula">
+          <p class="calc-formula-title">The formula</p>
+          <p class="calc-formula-line"><strong>frame time = 1000 &divide; refresh rate</strong></p>
+          <p class="calc-formula-line"><strong>gap = frame time at the slower rate &minus; frame time at the faster rate</strong></p>
+          <p class="calc-formula-line">One frame's share of one second. Nothing else is in this number.</p>
+        </div>
+      </div>
+
+      <div class="fps-panel">
+        <h3>When frames arrive slower than the display</h3>
+        <p>Type the frame rate your game actually averages and pick a display rate. The check compares the delivered frame time with the display's refresh interval.</p>
+        <div class="fps-grid">
+          <div class="field">
+            <label for="fps">Average frame rate (FPS)</label>
+            <input id="fps" type="number" inputmode="decimal" min="1" max="1000" step="1" value="90">
+            <p class="hint">What the game delivers, not the panel's limit.</p>
+          </div>
+          <div class="field">
+            <label for="display">Display rate (Hz)</label>
+            <select id="display">
+              <option value="60">60 Hz</option>
+              <option value="75">75 Hz</option>
+              <option value="120">120 Hz</option>
+              <option value="144">144 Hz</option>
+              <option value="165">165 Hz</option>
+              <option value="240" selected>240 Hz</option>
+              <option value="360">360 Hz</option>
+            </select>
+          </div>
+        </div>
+        <p class="fps-line" id="fps-line">Game frame time: <strong>11.111 ms</strong>. Refresh interval at 240 Hz: <strong>4.167 ms</strong>.</p>
+        <p class="calc-detail" id="fps-detail">The display can show a new frame every 4.167 ms, but the game delivers one every 11.111 ms. Frames are held or repeated until the next one is ready.</p>
+        <p class="calc-error" id="fps-error" role="alert" hidden></p>
+      </div>
+
+      <noscript>
+        <p class="muted">The live table, comparison, and frame-rate check need JavaScript. The values above show the default selections: 60, 75, 120, 144, 165, 240, and 360 Hz, with 144 Hz against 240 Hz, and 90 FPS on a 240 Hz display.</p>
+      </noscript>
+    </div>
+    <p class="src">Source: Wikipedia, Refresh rate, checked 2026-12-09. The calculations are arithmetic and are checked in the table above: checked 2026-12-09.</p>
+  </section>
+
+  <section id="gain" aria-labelledby="gain-title">
+    <h2 id="gain-title">What the gain covers</h2>
+    <p>A display refresh is one handoff in a longer chain. Going from 60 Hz to 240 Hz shortens that handoff. It leaves the rest alone.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Frame duration</h3>
+        <p>How long one image stays on screen. This is the number the table shows. A move from 60 to 240 Hz cuts it from 16.667 ms to 4.167 ms.</p>
+      </div>
+      <div class="card">
+        <h3>The game engine</h3>
+        <p>When a frame is ready. A faster display waits less for the next update, but it cannot make the engine finish sooner.</p>
+      </div>
+      <div class="card">
+        <h3>Mouse and input</h3>
+        <p>When your movement reaches the game. The display sits at the end of that path, so a higher refresh shows the result sooner only after the game produces it.</p>
+      </div>
+      <div class="card">
+        <h3>Display processing</h3>
+        <p>Scaling, overdrive, and other steps inside the monitor happen before the image appears. The formula does not know them.</p>
+      </div>
+      <div class="card">
+        <h3>The frame queue</h3>
+        <p>Software can hold frames back to smooth delivery. A queue of one or two frames adds time that a higher refresh rate does not remove.</p>
+      </div>
+    </div>
+    <p class="src">Source: Wikipedia, Frame rate and Refresh rate, checked 2026-12-09, for the definitions. Delay from each stage is not measured here: checked: null.</p>
+  </section>
+
+  <section id="fps-limit" aria-labelledby="fps-limit-title">
+    <h2 id="fps-limit-title">When the frame rate is the limit</h2>
+    <p>A 240 Hz display can show a new frame every 4.167 ms. If the game delivers one every 11.111 ms, the display has nothing new to show in between. It holds or repeats the frame it has.</p>
+    <p>The panel still updates 240 times a second. At 90 FPS, each delivered frame covers about 2.67 refreshes, so some frames sit for two updates and some for three. The cadence is uneven.</p>
+    <p>A 240 Hz screen at 90 FPS may still feel different from a 90 Hz screen at 90 FPS. Both show 90 new frames a second, but the updates between them are not spaced the same way. The calculator cannot say how much of that you would notice.</p>
+    <p>Raw frame-time numbers assume the display can use every frame. Check the FPS your PC delivers before you expect the table's gap from a faster panel.</p>
+    <p class="src">Source: Wikipedia, Frame rate and Refresh rate, checked 2026-12-09. The 2.67 refreshes per frame is arithmetic, checked 2026-12-09. How a 240 Hz screen feels at 90 FPS is not measured: checked: null.</p>
+  </section>
+
+  <section id="vrr" aria-labelledby="vrr-title">
+    <h2 id="vrr-title">VRR and V-Sync</h2>
+    <p>V-Sync makes the game wait for the display. The frame rate is capped at the refresh rate, and the wait can add delay. When a frame misses its slot, you can see judder.</p>
+    <p>Variable refresh rate flips the idea. The display changes its refresh rate to match the frames the game sends, inside a supported range. If the game runs at 90 FPS, the panel can refresh at 90 Hz. There is no fixed cadence to miss.</p>
+    <p>The names differ by vendor. VESA calls the standard Adaptive-Sync. NVIDIA sells G-Sync, and AMD sells FreeSync. They aim at the same idea. Support depends on both the graphics card and the display.</p>
+    <p>This page computes fixed rates only. With VRR on, the time each frame stays on screen changes frame by frame, so the table no longer describes what you see. Monitor menus also use different labels for these features, and this page does not name any, because the labels change by model.</p>
+    <p class="src">Source: Wikipedia, Variable refresh rate, Screen tearing, and Frame rate, checked 2026-12-09; VESA Adaptive-Sync announcement (2014), checked 2026-12-09; NVIDIA G-SYNC monitor page, checked 2026-12-09. AMD's FreeSync documentation was not read, so AMD-specific behavior is checked: null. Menu labels by model are checked: null.</p>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What the calculator can't tell you</h2>
+    <p>Each item below sits outside the frame-time math.</p>
+    <ul class="clean">
+      <li>The time your game engine takes to build a frame.</li>
+      <li>Mouse, keyboard, or controller delay before the game sees input.</li>
+      <li>The monitor's own processing and panel response time.</li>
+      <li>Frames held in a queue by the game or driver.</li>
+      <li>What VRR or V-Sync is doing on your system.</li>
+      <li>Whether your PC delivers the frame rate you typed.</li>
+    </ul>
+    <p>The table compares display windows. It does not measure a monitor.</p>
+    <p class="src">Source: none needed for the list. Every item outside the formula is unchecked: checked: null.</p>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions, answered</h2>
+
+    <details>
+      <summary>Is 240 Hz always worth it?</summary>
+      <p>No. It pays off when your PC already delivers high frame rates and the rest of the chain is short. At 90 FPS, a 240 Hz display repeats frames. The table shows the display window, not the full delay you feel.</p>
+      <p class="src">Source: Wikipedia, Frame rate and Refresh rate, checked 2026-12-09. Whether it is worth the price on your setup is a judgement: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Why does 144 Hz feel smoother than 60 Hz?</summary>
+      <p>Each new image can appear in 6.944 ms instead of 16.667 ms. Motion is redrawn in smaller steps, and the gap between updates is shorter. The panel's own response time still limits how clean each step looks.</p>
+      <p class="src">Source: Wikipedia, Refresh rate, checked 2026-12-09. The response-time limit is not measured here: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Does a higher refresh rate reduce input lag by itself?</summary>
+      <p>It shortens the wait for the next screen update, so a finished frame can appear sooner. It does not shorten the engine, the mouse, or the monitor's processing. A faster panel helps most when those other parts are already fast.</p>
+      <p class="src">Source: Wikipedia, Frame rate and Refresh rate, checked 2026-12-09. Input lag as a whole is not measured here: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>What does 90 FPS look like on a 240 Hz screen?</summary>
+      <p>The display updates 240 times a second and the game sends 90 frames a second. Frames are held or repeated; some cover two refreshes, some three. It can feel different from a 90 Hz screen, but the formula cannot say how much.</p>
+      <p class="src">Source: arithmetic on the definitions, checked 2026-12-09. How it feels in person is not measured: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Does the calculator handle VRR?</summary>
+      <p>No. It assumes a fixed refresh rate. With VRR, the display follows the game's frame rate inside a supported range, so the time each frame stays on screen changes constantly.</p>
+      <p class="src">Source: Wikipedia, Variable refresh rate, checked 2026-12-09; VESA Adaptive-Sync announcement (2014), checked 2026-12-09.</p>
+    </details>
+
+    <details>
+      <summary>Why is the table in milliseconds?</summary>
+      <p>Milliseconds are small enough to compare frame times and large enough to read. One second is 1000 ms, so 1000 &divide; Hz gives the window for one frame.</p>
+      <p class="src">Source: arithmetic, checked 2026-12-09.</p>
+    </details>
+
+    <details class="sources">
+      <summary>Where these notes come from</summary>
+      <p class="muted">Sources were read on 9 December 2026. Anything marked checked: null has not been verified for your hardware.</p>
+      <ul class="clean">
+        <li><strong>Refresh rate:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/Refresh_rate">Refresh rate</a>. Checked 2026-12-09.</li>
+        <li><strong>Frame rate:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/Frame_rate">Frame rate</a>. Checked 2026-12-09.</li>
+        <li><strong>Screen tearing and V-Sync:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/Screen_tearing">Screen tearing</a>. Checked 2026-12-09.</li>
+        <li><strong>Variable refresh rate:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/Variable_refresh_rate">Variable refresh rate</a>. Checked 2026-12-09.</li>
+        <li><strong>VESA Adaptive-Sync:</strong> VESA announcement, <a href="https://www.vesa.org/news/vesa-adds-adaptive-sync-to-popular-displayport-1-2a-specification/">Adaptive-Sync added to DisplayPort 1.2a</a>. Checked 2026-12-09.</li>
+        <li><strong>NVIDIA G-Sync:</strong> NVIDIA, <a href="https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/">G-SYNC monitors</a>. Checked 2026-12-09.</li>
+        <li><strong>AMD FreeSync:</strong> the AMD page could not be read. Checked: null.</li>
+        <li><strong>Frame times and gaps:</strong> arithmetic, verified in this page. Checked 2026-12-09.</li>
+        <li><strong>Real delay, panel response, and how a setup feels:</strong> plain explanation, not measured. Checked: null.</li>
+        <li><strong>Monitor menu labels:</strong> not read, differ by model. Checked: null.</li>
+      </ul>
+    </details>
+  </section>
+
+  <div class="warning">
+    <span class="bang">!</span>
+    <p><strong>The numbers are math, not a measurement.</strong> The table says how long a frame can stay on screen. It does not measure your monitor, your game, or the delay you feel.</p>
+  </div>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>Refresh Rate Latency Comparison by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script>
+  const THEME_KEY = "qeo-theme";
+  const themeToggle = document.getElementById("theme-toggle");
+  const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+  const presetChecks = Array.prototype.slice.call(document.querySelectorAll(".rate-check"));
+  const customPicks = document.getElementById("custom-picks");
+  const customRateInput = document.getElementById("custom-rate");
+  const addRateButton = document.getElementById("add-rate");
+  const rateError = document.getElementById("rate-error");
+
+  const rateRows = document.getElementById("rate-rows");
+  const rateA = document.getElementById("rate-a");
+  const rateB = document.getElementById("rate-b");
+  const compareDetail = document.getElementById("compare-detail");
+  const compareLine = document.getElementById("compare-line");
+  const compareError = document.getElementById("compare-error");
+
+  const fpsInput = document.getElementById("fps");
+  const displaySelect = document.getElementById("display");
+  const fpsLine = document.getElementById("fps-line");
+  const fpsDetail = document.getElementById("fps-detail");
+  const fpsError = document.getElementById("fps-error");
+
+  const PRESET_RATES = [60, 75, 120, 144, 165, 240, 360];
+  let customRates = [];
+
+  function activeTheme() {
+    const savedTheme = document.documentElement.getAttribute("data-theme");
+    return savedTheme === "light" || savedTheme === "dark"
+      ? savedTheme
+      : colorSchemeQuery.matches ? "dark" : "light";
+  }
+
+  function syncThemeToggle() {
+    const theme = activeTheme();
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    themeToggle.textContent = nextTheme === "dark" ? "Dark" : "Light";
+    themeToggle.setAttribute("aria-label", "Switch to " + nextTheme + " theme");
+    themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+    themeToggle.title = "Switch to " + nextTheme + " theme";
+  }
+
+  themeToggle.addEventListener("click", function () {
+    const nextTheme = activeTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", nextTheme);
+    try {
+      localStorage.setItem(THEME_KEY, nextTheme);
+    } catch (error) {}
+    syncThemeToggle();
+  });
+
+  colorSchemeQuery.addEventListener("change", function () {
+    const savedTheme = document.documentElement.getAttribute("data-theme");
+    if (savedTheme !== "light" && savedTheme !== "dark") syncThemeToggle();
+  });
+
+  function frameTime(rate) {
+    return 1000 / rate;
+  }
+
+  function ms(value) {
+    return value.toFixed(3);
+  }
+
+  function rateLabel(value) {
+    return String(Math.round(value * 1000) / 1000) + " Hz";
+  }
+
+  function selectedRates() {
+    const values = [];
+    presetChecks.forEach(function (check) {
+      if (check.checked) values.push(Number(check.value));
+    });
+    Array.prototype.forEach.call(customPicks.querySelectorAll("input[type=checkbox]"), function (check) {
+      if (check.checked) values.push(Number(check.value));
+    });
+    values.sort(function (a, b) { return a - b; });
+    const unique = [];
+    values.forEach(function (value) {
+      if (!unique.some(function (seen) { return Math.abs(seen - value) < 0.0005; })) {
+        unique.push(value);
+      }
+    });
+    return unique;
+  }
+
+  function makeRow(rate, previous) {
+    const row = document.createElement("tr");
+    const head = document.createElement("th");
+    head.scope = "row";
+    head.textContent = rateLabel(rate);
+    const time = document.createElement("td");
+    time.textContent = ms(frameTime(rate));
+    const gap = document.createElement("td");
+    gap.textContent = previous === null ? "Baseline" : ms(frameTime(previous) - frameTime(rate));
+    row.appendChild(head);
+    row.appendChild(time);
+    row.appendChild(gap);
+    return row;
+  }
+
+  function renderTable(rates) {
+    rateRows.textContent = "";
+    if (rates.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 3;
+      cell.textContent = "No rates selected.";
+      row.appendChild(cell);
+      rateRows.appendChild(row);
+      return;
+    }
+    rates.forEach(function (rate, index) {
+      rateRows.appendChild(makeRow(rate, index === 0 ? null : rates[index - 1]));
+    });
+  }
+
+  function fillSelect(select, rates, fallbackIndex) {
+    const previous = select.value;
+    while (select.options.length) select.remove(0);
+    rates.forEach(function (rate) {
+      const option = document.createElement("option");
+      option.value = String(rate);
+      option.textContent = rateLabel(rate);
+      select.appendChild(option);
+    });
+    if (rates.some(function (rate) { return String(rate) === previous; })) {
+      select.value = previous;
+    } else if (rates.length > 0) {
+      const safeIndex = Math.max(0, Math.min(fallbackIndex, rates.length - 1));
+      select.value = String(rates[safeIndex]);
+    }
+  }
+
+  function renderSelects(rates) {
+    fillSelect(rateA, rates, rates.length - 2);
+    fillSelect(rateB, rates, rates.length - 1);
+    fillSelect(displaySelect, rates, rates.length - 1);
+  }
+
+  function updateCompare() {
+    const a = Number(rateA.value);
+    const b = Number(rateB.value);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b <= 0) {
+      compareDetail.hidden = true;
+      compareLine.hidden = true;
+      compareError.hidden = false;
+      compareError.textContent = "Select at least two rates to compare.";
+      return;
+    }
+    if (Math.abs(a - b) < 0.0005) {
+      compareDetail.hidden = true;
+      compareLine.hidden = true;
+      compareError.hidden = false;
+      compareError.textContent = "Pick two different rates.";
+      return;
+    }
+    const slower = Math.min(a, b);
+    const faster = Math.max(a, b);
+    const gap = frameTime(slower) - frameTime(faster);
+    if (!Number.isFinite(gap)) {
+      compareDetail.hidden = true;
+      compareLine.hidden = true;
+      compareError.hidden = false;
+      compareError.textContent = "Those rates cannot make a frame time. Check the list.";
+      return;
+    }
+    compareError.hidden = true;
+    compareDetail.hidden = false;
+    compareLine.hidden = false;
+    compareDetail.textContent = "Frame time at " + rateLabel(slower) + ": " + ms(frameTime(slower)) + " ms. At " + rateLabel(faster) + ": " + ms(frameTime(faster)) + " ms. The faster rate is " + ms(gap) + " ms shorter per frame.";
+    compareLine.textContent = "1000 \u00f7 " + rateLabel(slower).replace(" Hz", "") + " = " + ms(frameTime(slower)) + " ms at " + rateLabel(slower) + ". 1000 \u00f7 " + rateLabel(faster).replace(" Hz", "") + " = " + ms(frameTime(faster)) + " ms at " + rateLabel(faster) + ".";
+  }
+
+  function updateFps() {
+    const text = fpsInput.value.trim();
+    const fps = Number(text);
+    if (text === "" || !Number.isFinite(fps)) {
+      fpsError.hidden = false;
+      fpsError.textContent = "Enter an average frame rate in FPS.";
+      fpsLine.hidden = true;
+      fpsDetail.hidden = true;
+      return;
+    }
+    if (fps <= 0) {
+      fpsError.hidden = false;
+      fpsError.textContent = "Frame rate must be above 0.";
+      fpsLine.hidden = true;
+      fpsDetail.hidden = true;
+      return;
+    }
+    if (fps > 1000) {
+      fpsError.hidden = false;
+      fpsError.textContent = "Use a frame rate up to 1000 FPS.";
+      fpsLine.hidden = true;
+      fpsDetail.hidden = true;
+      return;
+    }
+    const display = Number(displaySelect.value);
+    if (!Number.isFinite(display) || display <= 0) {
+      fpsError.hidden = false;
+      fpsError.textContent = "Add a display rate to the list first.";
+      fpsLine.hidden = true;
+      fpsDetail.hidden = true;
+      return;
+    }
+
+    const gameTime = frameTime(fps);
+    const refreshTime = frameTime(display);
+    if (!Number.isFinite(gameTime) || !Number.isFinite(refreshTime)) {
+      fpsError.hidden = false;
+      fpsError.textContent = "Those values cannot make a frame time. Check both numbers.";
+      fpsLine.hidden = true;
+      fpsDetail.hidden = true;
+      return;
+    }
+
+    fpsError.hidden = true;
+    fpsLine.hidden = false;
+    fpsDetail.hidden = false;
+    fpsLine.textContent = "";
+    const gameStrong = document.createElement("strong");
+    gameStrong.textContent = ms(gameTime) + " ms";
+    const refreshStrong = document.createElement("strong");
+    refreshStrong.textContent = ms(refreshTime) + " ms";
+    fpsLine.appendChild(document.createTextNode("Game frame time: "));
+    fpsLine.appendChild(gameStrong);
+    fpsLine.appendChild(document.createTextNode(". Refresh interval at " + rateLabel(display) + ": "));
+    fpsLine.appendChild(refreshStrong);
+    fpsLine.appendChild(document.createTextNode("."));
+
+    if (fps < display - 0.0005) {
+      fpsDetail.textContent = "The display can show a new frame every " + ms(refreshTime) + " ms, but the game delivers one every " + ms(gameTime) + " ms. Frames are held or repeated until the next one is ready.";
+    } else if (fps > display + 0.0005) {
+      fpsDetail.textContent = "The game delivers a frame every " + ms(gameTime) + " ms, faster than the display's " + ms(refreshTime) + " ms. The display caps what you can see; the extra frames do not appear.";
+    } else {
+      fpsDetail.textContent = "The game and the display move at the same pace. Each frame can appear on the next update.";
+    }
+  }
+
+  function addCustomChip(value) {
+    const chip = document.createElement("span");
+    chip.className = "custom-chip";
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.className = "rate-check";
+    box.value = String(value);
+    box.checked = true;
+    box.addEventListener("change", renderAll);
+    label.appendChild(box);
+    label.appendChild(document.createTextNode(" " + rateLabel(value)));
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "chip-remove";
+    remove.textContent = "\u00d7";
+    remove.setAttribute("aria-label", "Remove " + rateLabel(value));
+    remove.addEventListener("click", function () {
+      customRates = customRates.filter(function (rate) { return rate !== value; });
+      chip.remove();
+      renderAll();
+    });
+    chip.appendChild(label);
+    chip.appendChild(remove);
+    customPicks.appendChild(chip);
+  }
+
+  function addRate() {
+    const text = customRateInput.value.trim();
+    const value = Number(text);
+    if (text === "" || !Number.isFinite(value)) {
+      rateError.hidden = false;
+      rateError.textContent = "Type a refresh rate from 1 to 1000 Hz.";
+      return;
+    }
+    if (value < 1 || value > 1000) {
+      rateError.hidden = false;
+      rateError.textContent = "Refresh rate must be from 1 to 1000 Hz.";
+      return;
+    }
+    const rounded = Math.round(value * 1000) / 1000;
+    const known = PRESET_RATES.concat(customRates);
+    if (known.some(function (rate) { return Math.abs(rate - rounded) < 0.0005; })) {
+      rateError.hidden = false;
+      rateError.textContent = rateLabel(rounded) + " is already in the list.";
+      return;
+    }
+    rateError.hidden = true;
+    customRates.push(rounded);
+    addCustomChip(rounded);
+    customRateInput.value = "";
+    renderAll();
+  }
+
+  function renderAll() {
+    const rates = selectedRates();
+    renderTable(rates);
+    renderSelects(rates);
+    updateCompare();
+    updateFps();
+  }
+
+  presetChecks.forEach(function (check) {
+    check.addEventListener("change", renderAll);
+  });
+  addRateButton.addEventListener("click", addRate);
+  customRateInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addRate();
+    }
+  });
+  rateA.addEventListener("change", updateCompare);
+  rateB.addEventListener("change", updateCompare);
+  fpsInput.addEventListener("input", updateFps);
+  displaySelect.addEventListener("change", updateFps);
+
+  renderAll();
+  syncThemeToggle();
+</script>
+
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
+</body>
+</html>

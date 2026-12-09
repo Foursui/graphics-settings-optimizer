@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="https://foursui.github.io/graphics-settings-optimizer/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gaming Headset and Audio Latency Notes by Qeo</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("qeo-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (error) {}
+  </script>
+  <style>
+    .header-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem 1.6rem; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+    .theme-toggle { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+    #scope, #where, #buffers, #wireless, #exclusive, #limits, #faq { scroll-margin-top: 6rem; }
+
+    .src { margin: 0.7rem 0 0; font-size: 0.85rem; color: var(--muted); max-width: 46rem; }
+
+    .calc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 1.85rem;
+      margin: 2rem 0;
+      contain: layout paint;
+    }
+    .calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.2rem; }
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .field label { font-size: 0.95rem; font-weight: 600; }
+    .field input {
+      width: 100%;
+      font: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .field input:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+    .field .hint { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+    .calc-out {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+      margin-top: 1.6rem;
+      padding-top: 1.6rem;
+      border-top: 1px solid var(--border);
+    }
+    .calc-out[hidden] { display: none; }
+    .calc-kicker { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+    .calc-value {
+      margin: 0.3rem 0 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(2.4rem, 7vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-value[hidden] { display: none; }
+    .calc-value .calc-unit { font-size: 0.4em; letter-spacing: 0; }
+    .calc-detail { margin: 0.8rem 0 0; color: var(--muted); }
+    .calc-detail[hidden] { display: none; }
+    .calc-error { margin: 0.8rem 0 0; color: var(--text); border-left: 3px solid var(--rose); padding-left: 0.65rem; font-weight: 600; }
+    .calc-error[hidden] { display: none; }
+
+    .calc-formula { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; }
+    .calc-formula p { margin: 0; }
+    .calc-formula-title { font-weight: 600; font-size: 0.95rem; }
+    .calc-formula-line { margin-top: 0.5rem; font-size: 0.95rem; color: var(--muted); }
+    .calc-formula-line strong { color: var(--text); }
+
+    @media (max-width: 820px) {
+      .calc-grid { grid-template-columns: 1fr; }
+      .calc-out { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .header-links, nav { justify-content: center; }
+      .header-links { gap: 0.5rem 0.9rem; }
+      #scope, #where, #buffers, #wireless, #exclusive, #limits, #faq { scroll-margin-top: 19rem; }
+      .calc { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <div class="header-links">
+    <nav>
+      <a href="../gso/index.html">GSO</a>
+      <a href="../GSG/index.html">Glossary</a>
+      <a href="../FOV/index.html">FOV</a>
+      <a href="../COLOR/index.html">Calibration</a>
+      <a href="mailto:contact.zerosui@gmail.com">Contact</a>
+    </nav>
+    <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Audio Latency Notes</h1>
+    <p class="lead">Audio delay in a game is several delays stacked on top of each other, from the engine to your ears. This page maps where they come from and turns a buffer size and sample rate into milliseconds, so you can see what one buffer adds.</p>
+    <div class="buttons">
+      <a href="#buffers" class="btn primary">Open the calculator</a>
+      <a href="#scope" class="btn ghost">What this page is not &rarr;</a>
+    </div>
+  </section>
+
+  <section id="scope" aria-labelledby="scope-title">
+    <h2 id="scope-title">What this page is not</h2>
+    <p>The calculator shows the delay one audio buffer adds, from the math: buffer size divided by sample rate. It does not measure the real delay of any headset, sound card, or game.</p>
+    <p>Total delay includes the game, the operating system, the audio driver, the device's own processing, and Bluetooth or wireless transmission if used. The page cannot measure these.</p>
+    <p>Wireless headsets often add delay that the buffer math doesn't show. Check the manufacturer's stated latency or a dedicated test.</p>
+    <p>Every figure on this page is an estimate from the formula, and it is labelled that way.</p>
+  </section>
+
+  <section id="where" aria-labelledby="where-title">
+    <h2 id="where-title">Where delay comes from</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>The game engine</h3>
+        <p>The game builds sound in blocks and hands each block over when it is ready. Engines differ, and some run their own effects before the handoff. You cannot see this stage from outside the game.</p>
+      </div>
+      <div class="card">
+        <h3>The operating system mixer</h3>
+        <p>The system mixes the game with voice chat, music, and everything else before the audio reaches the device. That mix runs in blocks too, and it adds its own wait.</p>
+      </div>
+      <div class="card">
+        <h3>The audio driver</h3>
+        <p>The driver moves sound between the system and the hardware in blocks. The buffer size you set is the number the calculator uses.</p>
+      </div>
+      <div class="card">
+        <h3>The sound card or DAC</h3>
+        <p>The converter turns samples into voltage. Chips and their filters take a moment to do it, usually a short one, but it counts.</p>
+      </div>
+      <div class="card">
+        <h3>The headset's own processing</h3>
+        <p>Virtual surround, EQ, and noise cancellation are computed on the headset or on the PC. Each stage holds audio for a moment before passing it on, and some run by default.</p>
+      </div>
+      <div class="card">
+        <h3>The wireless link</h3>
+        <p>A wireless headset compresses the stream, sends it over radio, and puts it back together. Retransmission of damaged packets can add more delay, and the total depends on the codec and the model.</p>
+      </div>
+    </div>
+    <p class="src">Source: Wikipedia, Latency (audio) and Data buffer, checked 2026-12-09, for the stage list. No stage was measured here, so the per-stage details are checked: null.</p>
+  </section>
+
+  <section id="buffers" aria-labelledby="buffers-title">
+    <h2 id="buffers-title">Buffers and sample rate</h2>
+    <p>A buffer is a small block of memory that holds audio between steps. The system fills it, plays it, and moves to the next one. A bigger block is more forgiving when the machine is busy. A smaller one gets audio out sooner.</p>
+    <p>The sample rate is the number of samples per second. At 48000 Hz, one second holds 48,000 samples. One buffer of 256 samples is 256 divided by 48,000 of a second, which is about 5.33 ms.</p>
+    <p>The calculator does that math and adds up the buffers you tell it about. It does not know the rest of the chain. Change a number and the result updates as you type.</p>
+
+    <div class="calc">
+      <div class="calc-grid">
+        <div class="field">
+          <label for="buffer">Buffer size (samples)</label>
+          <input id="buffer" type="number" inputmode="numeric" min="1" max="65536" step="1" list="buffer-values" value="256">
+          <datalist id="buffer-values">
+            <option value="64"></option>
+            <option value="128"></option>
+            <option value="256"></option>
+            <option value="512"></option>
+            <option value="1024"></option>
+            <option value="2048"></option>
+          </datalist>
+          <p class="hint">Whole samples in one block. Common sizes run from 64 to 2048.</p>
+        </div>
+        <div class="field">
+          <label for="rate">Sample rate (Hz)</label>
+          <input id="rate" type="number" inputmode="numeric" min="8000" max="384000" step="1" list="rate-values" value="48000">
+          <datalist id="rate-values">
+            <option value="44100"></option>
+            <option value="48000"></option>
+            <option value="96000"></option>
+          </datalist>
+          <p class="hint">Try 44100, 48000, or 96000.</p>
+        </div>
+        <div class="field">
+          <label for="count">Buffers in the chain</label>
+          <input id="count" type="number" inputmode="numeric" min="1" max="1000" step="1" value="1">
+          <p class="hint">Count each buffer the audio passes through. Input and output each count.</p>
+        </div>
+      </div>
+
+      <div class="calc-out" id="calc-out">
+        <div>
+          <p class="calc-kicker">Estimate from formula</p>
+          <p class="calc-value"><span id="total">5.33</span> <span class="calc-unit">ms</span></p>
+          <p class="calc-detail" id="detail">256 &divide; 48,000 &times; 1000 = 5.33 ms per buffer, 1 buffer.</p>
+          <p class="calc-error" id="error" role="alert" hidden></p>
+        </div>
+        <div class="calc-formula">
+          <p class="calc-formula-title">The formula</p>
+          <p class="calc-formula-line"><strong>delay = buffer ÷ sample rate × 1000</strong></p>
+          <p class="calc-formula-line"><strong>total = delay × buffers in the chain</strong></p>
+          <p class="calc-formula-line">One buffer's share only. The rest of the chain is not in this number.</p>
+        </div>
+      </div>
+
+      <noscript>
+        <p class="muted">The live result needs JavaScript. The fields show the defaults, and the result above is for those defaults. The formula is buffer size divided by sample rate, times 1000.</p>
+      </noscript>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Examples to check</h3>
+        <ul class="clean">
+          <li>128 samples at 48000 Hz: 2.67 ms</li>
+          <li>256 samples at 48000 Hz: 5.33 ms</li>
+          <li>512 samples at 48000 Hz: 10.67 ms</li>
+          <li>128 samples at 44100 Hz: 2.90 ms</li>
+          <li>1024 samples at 96000 Hz: 10.67 ms</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>When it crackles</h3>
+        <p>A smaller buffer lowers this part of the delay, but it leaves the machine less slack. If a deadline slips, you get crackles or dropouts. Raise the buffer one step at a time until they stop.</p>
+      </div>
+    </div>
+    <p class="src">Source: Wikipedia, Sampling rate, checked 2026-12-09, for the definition of sample rate. The delay formula is arithmetic, and the examples above are the check.</p>
+  </section>
+
+  <section id="wireless" aria-labelledby="wireless-title">
+    <h2 id="wireless-title">Wired versus wireless</h2>
+    <p>A wired headset gets an analog signal, or digital audio over USB. There is no radio link and no codec. What it adds is the converter and its own processing, if any.</p>
+    <p>A wireless headset runs a codec, a radio, and a receive buffer. Bluetooth audio uses codecs such as SBC, the default, plus others a maker may add. Compression and buffering cost time at both ends.</p>
+    <p>Expect more delay than the same headset wired. The size of the gap changes with the codec, the model, and the link, so the buffer formula will not include it.</p>
+    <p class="src">Source: Wikipedia, Bluetooth and SBC (codec), checked 2026-12-09. Delay per model: no manufacturer figures read, checked: null.</p>
+  </section>
+
+  <section id="exclusive" aria-labelledby="exclusive-title">
+    <h2 id="exclusive-title">Exclusive mode and driver settings</h2>
+    <p>Shared mode passes every sound through the system mixer. Exclusive mode lets one program take the device directly, which can skip a mixing stage. It does not remove the game's own audio path or the device's processing.</p>
+    <p>Some drivers let you set a buffer size or a latency mode in their own control panel. The names and places differ by vendor, and some drivers offer nothing at all.</p>
+    <p>A driver change can lower delay, but the result depends on the game, the driver, and the device. Set one change, listen in a busy scene, and keep it only if the sound stays clean.</p>
+    <p class="src">Source: none read. Driver behavior and exclusive mode are checked: null, and no menu labels are named on this page.</p>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What the calculator leaves out</h2>
+    <p>Each item below sits outside the buffer math. All of them can be larger than the number you get here.</p>
+    <ul class="clean">
+      <li>The game engine, its mixing, and its effects.</li>
+      <li>The operating system mixer and every other sound source.</li>
+      <li>The audio driver, and how many buffers it actually runs.</li>
+      <li>The sound card, DAC, and any amplifier stage.</li>
+      <li>The headset's surround, EQ, or noise processing.</li>
+      <li>The wireless link, codec, and receive buffer.</li>
+      <li>Whether the machine drops a block under load.</li>
+    </ul>
+    <p>Treat the result as one slice of the total, not the total.</p>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions, answered</h2>
+
+    <details>
+      <summary>Does a lower buffer always sound better?</summary>
+      <p>No. A smaller buffer shortens this one part of the chain, but it gives the system less slack. If a deadline slips you hear crackles or dropouts, and those sound worse than a few milliseconds. Pick the smallest size that stays clean in a busy scene.</p>
+      <p class="src">Source: none read. Checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Why do my wireless headphones feel late?</summary>
+      <p>The radio link adds steps a cable does not have: compression, transmission, and a receive buffer. Codecs and retransmissions vary, so the delay is not in the buffer math. Check the maker's stated latency, or compare with a wired headset on the same game.</p>
+      <p class="src">Source: Wikipedia, Bluetooth and SBC (codec), checked 2026-12-09, for the codec and buffer steps. Per-model delay: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Is 48000 Hz better than 44100 Hz for games?</summary>
+      <p>Not by itself. Both rates cover the range you hear. 48000 Hz is the common rate for video work and many game engines, so it often avoids a resample step. At the same buffer size it also gives slightly less delay: 128 samples is 2.67 ms at 48000 Hz and 2.90 ms at 44100 Hz. That difference is small next to the rest of the chain.</p>
+      <p class="src">Source: Wikipedia, Sampling rate, checked 2026-12-09. The resample claim and the game-engine rate are unchecked: null.</p>
+    </details>
+
+    <details>
+      <summary>What buffer size should I use?</summary>
+      <p>Start from whatever the game or driver already uses. Drop it one step at a time and listen in a busy scene. Keep the smallest size that never crackles on your machine. There is no universal number, because the rest of the chain differs on every PC.</p>
+      <p class="src">Source: none read. Checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Does exclusive mode remove all delay?</summary>
+      <p>No. It can skip a mixing stage, and that can help. The game, the driver, the converters, and the headset still take their time. Some games ignore the request, and some devices handle it differently.</p>
+      <p class="src">Source: none read. Checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Why does the same buffer size sound different in another game?</summary>
+      <p>The game's own audio path differs: how it mixes, what effects it runs, and how often it hands over a block. The buffer you set is one input. Two games with the same number can feel different.</p>
+      <p class="src">Source: none read. Checked: null.</p>
+    </details>
+
+    <details class="sources">
+      <summary>Where these notes come from</summary>
+      <p class="muted">Sources were read on 9 December 2026. Anything marked checked: null has not been verified on hardware.</p>
+      <ul class="clean">
+        <li><strong>Sampling rate:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/Sampling_(signal_processing)">Sampling (signal processing)</a>. Checked 2026-12-09.</li>
+        <li><strong>Audio latency:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/Latency_(audio)">Latency (audio)</a>. Checked 2026-12-09.</li>
+        <li><strong>Buffers:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/Data_buffer">Data buffer</a>. Checked 2026-12-09.</li>
+        <li><strong>Bluetooth:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/Bluetooth">Bluetooth</a>. Checked 2026-12-09.</li>
+        <li><strong>SBC codec:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/SBC_(codec)">SBC (codec)</a>. Checked 2026-12-09.</li>
+        <li><strong>Driver behavior and exclusive mode:</strong> no vendor documentation read. Checked: null.</li>
+        <li><strong>Wireless delay by model:</strong> no manufacturer figures read. Checked: null.</li>
+        <li><strong>Game, OS, and headset stage descriptions:</strong> plain explanation, not measured. Checked: null.</li>
+        <li><strong>Calculator examples:</strong> arithmetic, verified in this page. Checked 2026-12-09.</li>
+      </ul>
+    </details>
+  </section>
+
+  <div class="warning">
+    <span class="bang">!</span>
+    <p><strong>One number is not the whole delay.</strong> The calculator covers buffers only. To know what you actually hear, you would have to measure the game and the device together.</p>
+  </div>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>Audio Latency Notes by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script>
+  const THEME_KEY = "qeo-theme";
+  const themeToggle = document.getElementById("theme-toggle");
+  const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+  const bufferInput = document.getElementById("buffer");
+  const rateInput = document.getElementById("rate");
+  const countInput = document.getElementById("count");
+  const calcOut = document.getElementById("calc-out");
+  const totalEl = document.getElementById("total");
+  const detailEl = document.getElementById("detail");
+  const errorEl = document.getElementById("error");
+
+  function activeTheme() {
+    const savedTheme = document.documentElement.getAttribute("data-theme");
+    return savedTheme === "light" || savedTheme === "dark"
+      ? savedTheme
+      : colorSchemeQuery.matches ? "dark" : "light";
+  }
+
+  function syncThemeToggle() {
+    const theme = activeTheme();
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    themeToggle.textContent = nextTheme === "dark" ? "Dark" : "Light";
+    themeToggle.setAttribute("aria-label", "Switch to " + nextTheme + " theme");
+    themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+    themeToggle.title = "Switch to " + nextTheme + " theme";
+  }
+
+  themeToggle.addEventListener("click", function () {
+    const nextTheme = activeTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", nextTheme);
+    try {
+      localStorage.setItem(THEME_KEY, nextTheme);
+    } catch (error) {}
+    syncThemeToggle();
+  });
+
+  colorSchemeQuery.addEventListener("change", function () {
+    const savedTheme = document.documentElement.getAttribute("data-theme");
+    if (savedTheme !== "light" && savedTheme !== "dark") syncThemeToggle();
+  });
+
+  function formatNumber(value) {
+    return value.toLocaleString("en-US", { maximumFractionDigits: 4 });
+  }
+
+  function showError(message) {
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+    totalEl.parentElement.hidden = true;
+    detailEl.hidden = true;
+  }
+
+  function updateCalculation() {
+    calcOut.hidden = false;
+
+    const bufferText = bufferInput.value.trim();
+    const rateText = rateInput.value.trim();
+    const countText = countInput.value.trim();
+
+    const buffer = Number(bufferText);
+    if (bufferText === "" || !Number.isFinite(buffer)) {
+      showError("Enter a buffer size in samples.");
+      return;
+    }
+    if (!Number.isInteger(buffer)) {
+      showError("Buffer size must be a whole number of samples.");
+      return;
+    }
+    if (buffer < 1 || buffer > 65536) {
+      showError("Buffer size must be from 1 to 65536 samples.");
+      return;
+    }
+
+    const rate = Number(rateText);
+    if (rateText === "" || !Number.isFinite(rate)) {
+      showError("Enter a sample rate in Hz.");
+      return;
+    }
+    if (rate < 8000 || rate > 384000) {
+      showError("Sample rate must be from 8000 to 384000 Hz.");
+      return;
+    }
+
+    const count = Number(countText);
+    if (countText === "" || !Number.isFinite(count)) {
+      showError("Enter how many buffers are in the chain.");
+      return;
+    }
+    if (!Number.isInteger(count)) {
+      showError("The number of buffers must be a whole number.");
+      return;
+    }
+    if (count < 1 || count > 1000) {
+      showError("Use between 1 and 1000 buffers.");
+      return;
+    }
+
+    const perBuffer = (buffer / rate) * 1000;
+    const total = perBuffer * count;
+    if (!Number.isFinite(perBuffer) || !Number.isFinite(total)) {
+      showError("Those values cannot make a delay. Check both numbers.");
+      return;
+    }
+
+    errorEl.hidden = true;
+    totalEl.parentElement.hidden = false;
+    detailEl.hidden = false;
+    totalEl.textContent = total.toFixed(2);
+
+    const perText = perBuffer.toFixed(2);
+    if (count === 1) {
+      detailEl.textContent = formatNumber(buffer) + " \u00f7 " + formatNumber(rate) + " \u00d7 1000 = " + perText + " ms per buffer, 1 buffer.";
+    } else {
+      detailEl.textContent = formatNumber(buffer) + " \u00f7 " + formatNumber(rate) + " \u00d7 1000 = " + perText + " ms per buffer \u00d7 " + formatNumber(count) + " buffers = " + total.toFixed(2) + " ms.";
+    }
+  }
+
+  bufferInput.addEventListener("input", updateCalculation);
+  rateInput.addEventListener("input", updateCalculation);
+  countInput.addEventListener("input", updateCalculation);
+
+  updateCalculation();
+  syncThemeToggle();
+</script>
+
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
+</body>
+</html>

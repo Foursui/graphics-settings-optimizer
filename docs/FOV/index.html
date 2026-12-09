@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="https://foursui.github.io/graphics-settings-optimizer/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOV Converter by Qeo</title>
+  <meta name="description" content="Convert field of view between horizontal and vertical values and between aspect ratios. Shows the formula so you can check the number.">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("qeo-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (error) {}
+  </script>
+  <style>
+    .header-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem 1.6rem; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+    .theme-toggle { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+    #calculator, #how-it-works, #faq { scroll-margin-top: 6rem; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .field { display: grid; gap: 0.45rem; align-content: start; }
+    .field[hidden] { display: none; }
+    .field-wide { grid-column: 1 / -1; }
+    .field label { font-weight: 600; font-size: 0.95rem; }
+    .field select,
+    .field input {
+      width: 100%;
+      padding: 0.75rem 0.95rem;
+      border: 1px solid var(--muted);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+    }
+    .field select { cursor: pointer; }
+    .field-hint { font-size: 0.92rem; color: var(--muted); }
+
+    .ratio-custom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0.35rem; }
+    .ratio-custom[hidden] { display: none; }
+
+    .form-error {
+      margin: 1.25rem 0 0;
+      padding: 0.9rem 1.1rem;
+      border: 1px solid var(--rose);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--rose) 10%, transparent);
+      color: var(--text);
+    }
+    .form-error[hidden] { display: none; }
+
+    .result-state { margin-top: 1.5rem; }
+    .result-state p { margin: 0; color: var(--muted); }
+
+    .card .result-kicker {
+      margin: 0 0 0.35rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .result-value {
+      display: block;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      color: var(--text);
+    }
+    .card .result-label { margin: 0.25rem 0 0; }
+
+    .metrics { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 1rem; margin: 1.25rem 0 0; }
+    .metrics dt { color: var(--muted); font-size: 0.92rem; }
+    .metrics dd { margin: 0; }
+
+    .formula { display: grid; gap: 0.5rem; margin-top: 1rem; }
+    .formula-line { margin: 0; }
+    .formula-line code { font-size: 0.95rem; color: var(--text); }
+    .card .formula-note { margin: 1rem 0 0; }
+
+    .card .wide-note {
+      margin: 1.25rem 0 0;
+      padding-left: 0.9rem;
+      border-left: 3px solid var(--amber);
+      color: var(--text);
+    }
+    .card .wide-note[hidden] { display: none; }
+
+    .calculator-note { margin: 1.5rem 0 0; color: var(--muted); font-size: 0.95rem; }
+    .game-note { margin: 1.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
+    .source-list { margin: 0.8rem 0 0; }
+    .source-list li { margin-bottom: 0.65rem; color: var(--muted); }
+    .source-list strong { color: var(--text); font-weight: 600; }
+
+    /* The pulsing warning dot loops on box-shadow, so it stays off here. */
+    .warning .bang { animation: none; }
+
+    @media (max-width: 640px) {
+      .header-links, nav { justify-content: center; }
+      .header-links { gap: 0.5rem 0.9rem; }
+      #calculator, #how-it-works, #faq { scroll-margin-top: 12rem; }
+      .form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <div class="header-links">
+    <nav>
+      <a href="index.html" aria-current="page">FOV</a>
+      <a href="../gso/index.html">GSO</a>
+      <a href="../GSG/index.html">Glossary</a>
+      <a href="mailto:contact.zerosui@gmail.com">Contact</a>
+    </nav>
+    <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>FOV Converter</h1>
+    <p class="lead">Turn a horizontal angle into a vertical one, or move your field of view to a different aspect ratio. Pick a scaling mode, read the number, and check the formula beside it.</p>
+    <div class="buttons">
+      <a href="#calculator" class="btn primary">Start converting</a>
+      <a href="#how-it-works" class="btn ghost">How it works &rarr;</a>
+    </div>
+  </section>
+
+  <section id="calculator" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">FOV converter</h2>
+    <div class="card calculator-card">
+      <form id="fov-form" novalidate autocomplete="off">
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="mode">Conversion</label>
+            <select id="mode" name="mode">
+              <option value="h2v">Horizontal to vertical</option>
+              <option value="v2h" selected>Vertical to horizontal</option>
+              <option value="aspect">Aspect ratio change</option>
+            </select>
+            <span class="field-hint" id="mode-hint">You have a vertical angle and want the horizontal one.</span>
+          </div>
+
+          <div class="field">
+            <label for="fov" id="fov-label">Vertical field of view</label>
+            <input id="fov" name="fov" type="number" min="0" max="180" step="any" inputmode="decimal" value="60" required aria-describedby="fov-hint form-error">
+            <span class="field-hint" id="fov-hint">Degrees. Above 0 and below 180.</span>
+          </div>
+
+          <div class="field">
+            <label for="scaling">Scaling mode</label>
+            <select id="scaling" name="scaling">
+              <option value="Hor+" selected>Hor+ (vertical angle fixed)</option>
+              <option value="Vert-">Vert- (horizontal angle fixed)</option>
+            </select>
+            <span class="field-hint" id="scaling-hint">The vertical angle stays fixed. The horizontal angle grows on a wider screen.</span>
+          </div>
+
+          <div class="field">
+            <label for="src-ratio">Starting aspect ratio</label>
+            <select id="src-ratio" name="srcRatio">
+              <option value="4:3">4:3</option>
+              <option value="5:4">5:4</option>
+              <option value="16:10">16:10</option>
+              <option value="16:9" selected>16:9</option>
+              <option value="21:9">21:9</option>
+              <option value="32:9">32:9</option>
+              <option value="custom">Custom width and height</option>
+            </select>
+            <div class="ratio-custom" id="src-custom" hidden>
+              <div class="field">
+                <label for="src-w">Width</label>
+                <input id="src-w" name="srcW" type="number" min="0" step="any" inputmode="decimal" value="1920">
+              </div>
+              <div class="field">
+                <label for="src-h">Height</label>
+                <input id="src-h" name="srcH" type="number" min="0" step="any" inputmode="decimal" value="1080">
+              </div>
+            </div>
+            <span class="field-hint">The ratio your angle is measured at.</span>
+          </div>
+
+          <div class="field">
+            <label for="dst-ratio">Target aspect ratio</label>
+            <select id="dst-ratio" name="dstRatio">
+              <option value="4:3">4:3</option>
+              <option value="5:4">5:4</option>
+              <option value="16:10">16:10</option>
+              <option value="16:9" selected>16:9</option>
+              <option value="21:9">21:9</option>
+              <option value="32:9">32:9</option>
+              <option value="custom">Custom width and height</option>
+            </select>
+            <div class="ratio-custom" id="dst-custom" hidden>
+              <div class="field">
+                <label for="dst-w">Width</label>
+                <input id="dst-w" name="dstW" type="number" min="0" step="any" inputmode="decimal" value="2560">
+              </div>
+              <div class="field">
+                <label for="dst-h">Height</label>
+                <input id="dst-h" name="dstH" type="number" min="0" step="any" inputmode="decimal" value="1080">
+              </div>
+            </div>
+            <span class="field-hint">The ratio you want the angle for.</span>
+          </div>
+
+          <div class="field field-wide" id="game-field" hidden>
+            <label for="game">Game (optional)</label>
+            <select id="game" name="game">
+              <option value="">No game selected</option>
+            </select>
+            <span class="field-hint" id="game-hint">Picking a game only sets the scaling mode.</span>
+          </div>
+        </div>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <p class="game-note" id="game-note">No games are listed yet. The converter works without one.</p>
+      </form>
+
+      <div class="result-state" id="result-state">
+        <p>This converter needs JavaScript to run.</p>
+      </div>
+
+      <div id="results-region" hidden>
+        <div class="grid" aria-live="polite" aria-label="Conversion result">
+          <article class="card result-card">
+            <p class="result-kicker">Result</p>
+            <h3 id="result-title">Horizontal field of view</h3>
+            <output class="result-value" id="result-value" for="fov mode scaling src-ratio dst-ratio">91.5</output>
+            <p class="result-label">degrees</p>
+            <dl class="metrics">
+              <dt>Scaling used</dt>
+              <dd id="result-scaling">Hor+</dd>
+              <dt>From</dt>
+              <dd id="result-from">60.0° vertical at 16:9</dd>
+              <dt>To</dt>
+              <dd id="result-to">91.5° horizontal at 16:9</dd>
+            </dl>
+            <p class="wide-note" id="wide-note" hidden></p>
+          </article>
+
+          <article class="card formula-card">
+            <p class="result-kicker">Formula used</p>
+            <h3>Working</h3>
+            <div class="formula" id="formula"></div>
+            <p class="formula-note" id="formula-note"></p>
+          </article>
+        </div>
+      </div>
+
+      <details class="sources">
+        <summary>Where these numbers come from</summary>
+        <p class="muted">Checked on 9 December 2026 unless a line says otherwise.</p>
+        <ul class="clean source-list" id="source-list"></ul>
+      </details>
+
+      <p class="calculator-note">No account, no analytics, no server. Only your light or dark theme choice is stored on this device.</p>
+    </div>
+  </section>
+
+  <section id="how-it-works" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Two angles, one screen</h3>
+        <p>A screen has a horizontal angle and a vertical angle. The aspect ratio ties them together, so you cannot change one without the other. A 16:9 monitor shows more horizontal view than a 4:3 monitor at the same vertical angle.</p>
+      </div>
+      <div class="card">
+        <h3>Hor+ keeps the height</h3>
+        <p>The vertical angle stays put and the horizontal angle grows as the screen gets wider. You see more of the sides and nothing in the middle changes size. This is what most current games do.</p>
+      </div>
+      <div class="card">
+        <h3>Vert- keeps the width</h3>
+        <p>The horizontal angle stays put and the vertical angle shrinks as the screen gets wider. Nothing stretches, but you lose view at the top and bottom. A very wide screen can end up feeling cramped.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions, answered</h2>
+
+    <details>
+      <summary>Which field of view does my game use?</summary>
+      <p>The menu rarely says. Some games quote a horizontal angle, some a vertical one, and the ratio it was measured at varies too. Wikipedia notes that games often just write FOV without saying which part of the view it is. Try both readings here and compare the result with what you see on screen.</p>
+    </details>
+
+    <details>
+      <summary>What is the difference between Hor+ and Vert-?</summary>
+      <p>They answer one question: which angle stays fixed when the screen gets wider. Hor+ keeps the vertical angle, so the horizontal angle grows. Vert- keeps the horizontal angle, so the vertical angle shrinks. The same starting number gives a different result under each.</p>
+    </details>
+
+    <details>
+      <summary>Why does my 2560 by 1080 monitor not match 21:9?</summary>
+      <p>2560 by 1080 is 64:27, which is about 2.37. 21:9 is about 2.33. The gap is small but real, so use the custom width and height boxes if you want the exact ratio for your panel.</p>
+    </details>
+
+    <details>
+      <summary>Why did the target ratio not change my answer?</summary>
+      <p>Under Hor+ the vertical angle is the fixed one, and under Vert- the horizontal angle is. If the angle you asked for is the fixed one, the target ratio has nothing to change. Switch the scaling mode or the conversion and it will move.</p>
+    </details>
+
+    <details>
+      <summary>Does a wider field of view cost frame rate?</summary>
+      <p>A wider angle puts more of the scene on screen, so there is more geometry and more pixels to shade. How much that costs depends on the game and on what is in view.</p>
+    </details>
+
+    <details>
+      <summary>Does this read my game files?</summary>
+      <p>No. Nothing is read from your PC and nothing is uploaded. The only thing kept on this device is your light or dark theme choice.</p>
+    </details>
+  </section>
+
+  <div class="warning">
+    <span class="bang">!</span>
+    <p><strong>Menus label this differently.</strong> Some games show a horizontal angle, some a vertical one, and a few don't say which. Check your own game's menu before you trust a conversion.</p>
+  </div>
+
+  <noscript>
+    <div class="warning">
+      <span class="bang">!</span>
+      <p>This converter needs JavaScript to run. Nothing is uploaded or saved.</p>
+    </div>
+  </noscript>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>FOV Converter by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script src="scaling.js"></script>
+<script>
+/*
+Verification examples. Check the page against these.
+
+  Hor+,  vFOV 60 at 16:9 -> hFOV 91.5
+  Vert-, hFOV 90 at 16:9 -> vFOV 58.7
+  Hor+,  vFOV 60 at 21:9 -> hFOV 106.8
+  Vert-, hFOV 90 at 21:9 -> vFOV 46.4
+  Hor+,  vFOV 60 at 4:3  -> hFOV 75.2
+
+The last three were recomputed before shipping. The figures first written
+down for them (113.2, 40.8 and 73.7) do not come out of the formula.
+*/
+"use strict";
+
+const ASPECTS = [
+  { label: "4:3", value: 4 / 3 },
+  { label: "5:4", value: 5 / 4 },
+  { label: "16:10", value: 16 / 10 },
+  { label: "16:9", value: 16 / 9 },
+  { label: "21:9", value: 21 / 9 },
+  { label: "32:9", value: 32 / 9 }
+];
+
+const SOURCES = [
+  {
+    item: "How the horizontal angle, the vertical angle and the aspect ratio relate",
+    source: "Wikipedia, Field of view in video games, which cites Microsoft's Direct3D 9 Projection Transform",
+    checked: "2026-12-09"
+  },
+  {
+    item: "What Hor+ and Vert- mean",
+    source: "Wikipedia, Field of view in video games",
+    checked: "2026-12-09"
+  },
+  {
+    item: "2560 by 1080 is 64:27, not 21:9",
+    source: "Wikipedia, Field of view in video games, 1080p resolution table",
+    checked: "2026-12-09"
+  },
+  {
+    item: "The 120 degree wide view warning",
+    source: "No source. 120 degrees is a rule of thumb for where edge stretching becomes obvious, not a measured threshold.",
+    checked: null
+  }
+];
+
+const games = typeof FOV_GAMES !== "undefined" ? FOV_GAMES : [];
+
+const form = document.getElementById("fov-form");
+const modeSelect = document.getElementById("mode");
+const modeHint = document.getElementById("mode-hint");
+const fovInput = document.getElementById("fov");
+const fovLabel = document.getElementById("fov-label");
+const scalingSelect = document.getElementById("scaling");
+const scalingHint = document.getElementById("scaling-hint");
+const srcSelect = document.getElementById("src-ratio");
+const srcCustom = document.getElementById("src-custom");
+const srcW = document.getElementById("src-w");
+const srcH = document.getElementById("src-h");
+const dstSelect = document.getElementById("dst-ratio");
+const dstCustom = document.getElementById("dst-custom");
+const dstW = document.getElementById("dst-w");
+const dstH = document.getElementById("dst-h");
+const gameField = document.getElementById("game-field");
+const gameSelect = document.getElementById("game");
+const gameNote = document.getElementById("game-note");
+const formError = document.getElementById("form-error");
+const resultState = document.getElementById("result-state");
+const resultsRegion = document.getElementById("results-region");
+const resultTitle = document.getElementById("result-title");
+const resultValue = document.getElementById("result-value");
+const resultScaling = document.getElementById("result-scaling");
+const resultFrom = document.getElementById("result-from");
+const resultTo = document.getElementById("result-to");
+const wideNote = document.getElementById("wide-note");
+const formulaBox = document.getElementById("formula");
+const formulaNote = document.getElementById("formula-note");
+const sourceList = document.getElementById("source-list");
+const themeToggle = document.getElementById("theme-toggle");
+const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+function toRadians(degrees) {
+  return degrees * Math.PI / 180;
+}
+
+function toDegrees(radians) {
+  return radians * 180 / Math.PI;
+}
+
+function verticalToHorizontal(vFov, aspect) {
+  return 2 * toDegrees(Math.atan(Math.tan(toRadians(vFov / 2)) * aspect));
+}
+
+function horizontalToVertical(hFov, aspect) {
+  return 2 * toDegrees(Math.atan(Math.tan(toRadians(hFov / 2)) / aspect));
+}
+
+function readNumber(input) {
+  const raw = input.value.trim();
+  if (!raw) return null;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
+}
+
+function oneDecimal(value) {
+  return value.toFixed(1);
+}
+
+function axisName(axis) {
+  return axis === "h" ? "horizontal" : "vertical";
+}
+
+function capitalise(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function readAspect(select, widthInput, heightInput, which) {
+  if (select.value !== "custom") {
+    const preset = ASPECTS.find((item) => item.label === select.value);
+    if (!preset) return { error: "Choose a " + which + " aspect ratio." };
+    return { value: preset.value, label: preset.label, error: null };
+  }
+
+  const width = readNumber(widthInput);
+  const height = readNumber(heightInput);
+  if (width === null || height === null) {
+    return { error: "Enter a width and a height for the " + which + " aspect ratio." };
+  }
+  if (width <= 0 || height <= 0) {
+    return { error: "The " + which + " aspect ratio needs a width and a height above 0." };
+  }
+  const value = width / height;
+  if (!Number.isFinite(value)) {
+    return { error: "That " + which + " aspect ratio is too large to calculate." };
+  }
+  return { value: value, label: width + ":" + height, error: null };
+}
+
+function axesFor(mode, scaling) {
+  if (mode === "h2v") return { inAxis: "h", outAxis: "v" };
+  if (mode === "v2h") return { inAxis: "v", outAxis: "h" };
+  const axis = scaling === "Hor+" ? "h" : "v";
+  return { inAxis: axis, outAxis: axis };
+}
+
+function syncLabels() {
+  const mode = modeSelect.value;
+  const scaling = scalingSelect.value;
+  const axes = axesFor(mode, scaling);
+
+  fovLabel.textContent = capitalise(axisName(axes.inAxis)) + " field of view";
+
+  const modeHints = {
+    h2v: "You have a horizontal angle and want the vertical one.",
+    v2h: "You have a vertical angle and want the horizontal one.",
+    aspect: "You have an angle at one ratio and want the same kind of angle at another."
+  };
+  modeHint.textContent = modeHints[mode];
+
+  scalingHint.textContent = scaling === "Hor+"
+    ? "The vertical angle stays fixed. The horizontal angle grows on a wider screen."
+    : "The horizontal angle stays fixed. The vertical angle shrinks on a wider screen.";
+
+  srcCustom.hidden = srcSelect.value !== "custom";
+  dstCustom.hidden = dstSelect.value !== "custom";
+}
+
+function showError(message, invalidFields) {
+  formError.textContent = message;
+  formError.hidden = false;
+  [fovInput, srcSelect, dstSelect, srcW, srcH, dstW, dstH].forEach(function (field) {
+    field.setAttribute("aria-invalid", String(invalidFields.indexOf(field) !== -1));
+  });
+  resultState.hidden = false;
+  resultsRegion.hidden = true;
+}
+
+function buildFormula(outAxis, anchorAxis, anchor, result, aspectValue, aspectLabel, scaling) {
+  if (outAxis === anchorAxis) {
+    return [
+      scaling + " holds the " + axisName(anchorAxis) + " angle",
+      "aspect " + aspectLabel + " does not change it",
+      "= " + oneDecimal(result) + "°"
+    ];
+  }
+  const symbol = outAxis === "h" ? "hFOV" : "vFOV";
+  const inputSymbol = outAxis === "h" ? "vFOV" : "hFOV";
+  const operator = outAxis === "h" ? "×" : "/";
+  return [
+    symbol + " = 2 × atan(tan(" + inputSymbol + " / 2) " + operator + " aspect)",
+    "= 2 × atan(tan(" + oneDecimal(anchor) + " / 2) " + operator + " " + aspectValue.toFixed(4) + ")",
+    "= " + oneDecimal(result) + "°"
+  ];
+}
+
+function renderFormula(lines) {
+  formulaBox.replaceChildren();
+  lines.forEach(function (line) {
+    const row = document.createElement("p");
+    row.className = "formula-line";
+    const code = document.createElement("code");
+    code.textContent = line;
+    row.append(code);
+    formulaBox.append(row);
+  });
+}
+
+function updateCalculator() {
+  const mode = modeSelect.value;
+  const scaling = scalingSelect.value;
+  const errors = [];
+  const invalid = [];
+
+  const fov = readNumber(fovInput);
+  if (fov === null) {
+    errors.push("Enter a number for the field of view.");
+    invalid.push(fovInput);
+  } else if (fov <= 0) {
+    errors.push("Field of view must be above 0.");
+    invalid.push(fovInput);
+  } else if (fov >= 180) {
+    errors.push("Field of view must be below 180.");
+    invalid.push(fovInput);
+  }
+
+  const source = readAspect(srcSelect, srcW, srcH, "starting");
+  if (source.error) {
+    errors.push(source.error);
+    invalid.push(srcSelect);
+  }
+  const target = readAspect(dstSelect, dstW, dstH, "target");
+  if (target.error) {
+    errors.push(target.error);
+    invalid.push(dstSelect);
+  }
+
+  if (errors.length) {
+    showError(errors.join(" "), invalid);
+    return;
+  }
+
+  const axes = axesFor(mode, scaling);
+  const inAxis = axes.inAxis;
+  const outAxis = axes.outAxis;
+  const anchorAxis = scaling === "Hor+" ? "v" : "h";
+
+  const anchor = inAxis === anchorAxis
+    ? fov
+    : anchorAxis === "v"
+      ? horizontalToVertical(fov, source.value)
+      : verticalToHorizontal(fov, source.value);
+
+  const result = outAxis === anchorAxis
+    ? anchor
+    : outAxis === "h"
+      ? verticalToHorizontal(anchor, target.value)
+      : horizontalToVertical(anchor, target.value);
+
+  const targetApplies = outAxis !== anchorAxis;
+  const noteAspect = targetApplies ? target : source;
+  const horizontalForNote = outAxis === "h"
+    ? result
+    : verticalToHorizontal(result, noteAspect.value);
+
+  const usable = [anchor, result, horizontalForNote].every(function (value) {
+    return Number.isFinite(value) && value > 0 && value < 180;
+  });
+
+  if (!usable) {
+    showError("Those numbers are outside what a field of view can be. Check the aspect ratio.", [fovInput]);
+    return;
+  }
+
+  formError.hidden = true;
+  [fovInput, srcSelect, dstSelect, srcW, srcH, dstW, dstH].forEach(function (field) {
+    field.setAttribute("aria-invalid", "false");
+  });
+
+  resultTitle.textContent = capitalise(axisName(outAxis)) + " field of view";
+  resultValue.textContent = oneDecimal(result);
+  resultScaling.textContent = scaling + " (" + axisName(anchorAxis) + " angle fixed)";
+  resultFrom.textContent = oneDecimal(fov) + "° " + axisName(inAxis) + " at " + source.label;
+  resultTo.textContent = oneDecimal(result) + "° " + axisName(outAxis) + " at " + noteAspect.label;
+
+  renderFormula(buildFormula(outAxis, anchorAxis, anchor, result, target.value, target.label, scaling));
+
+  if (!targetApplies) {
+    formulaNote.textContent = scaling + " holds the " + axisName(anchorAxis) + " angle, so the target ratio does not change it. The answer is at " + source.label + ".";
+  } else if (mode === "aspect") {
+    formulaNote.textContent = "Your " + axisName(inAxis) + " angle is first turned into the " + axisName(anchorAxis) + " angle at " + source.label + ", then applied to " + target.label + ".";
+  } else {
+    formulaNote.textContent = "The " + axisName(anchorAxis) + " angle is held at " + oneDecimal(anchor) + "°, then applied to " + target.label + ".";
+  }
+
+  if (horizontalForNote > 120) {
+    wideNote.textContent = "The horizontal angle at " + noteAspect.label + " is " + oneDecimal(horizontalForNote) + "°. That is wide enough to stretch the edges of the screen, so objects near the sides look fatter than they are.";
+    wideNote.hidden = false;
+  } else {
+    wideNote.hidden = true;
+  }
+
+  resultState.hidden = true;
+  resultsRegion.hidden = false;
+}
+
+function buildSourceList() {
+  SOURCES.forEach(function (entry) {
+    const item = document.createElement("li");
+    const name = document.createElement("strong");
+    name.textContent = entry.item + ": ";
+    item.append(name, document.createTextNode(entry.source + " "));
+    const checked = document.createElement("span");
+    checked.textContent = entry.checked ? "Checked " + entry.checked + "." : "Not checked.";
+    item.append(checked);
+    sourceList.append(item);
+  });
+
+  if (!games.length) {
+    const item = document.createElement("li");
+    const name = document.createElement("strong");
+    name.textContent = "Game list: ";
+    item.append(name, document.createTextNode("No games are listed. A game goes in only when both its scaling mode and its FOV range were checked in that game's own menu or documentation."));
+    sourceList.append(item);
+  }
+}
+
+function buildGameSelect() {
+  if (!games.length) {
+    gameNote.hidden = false;
+    return;
+  }
+  games.forEach(function (game) {
+    const option = document.createElement("option");
+    option.value = game.name;
+    option.textContent = game.name;
+    gameSelect.append(option);
+  });
+  gameNote.hidden = true;
+  gameField.hidden = false;
+}
+
+gameSelect.addEventListener("change", function () {
+  const game = games.find(function (item) { return item.name === gameSelect.value; });
+  if (game) {
+    scalingSelect.value = game.scaling;
+    syncLabels();
+  }
+  updateCalculator();
+});
+
+modeSelect.addEventListener("change", function () {
+  if (modeSelect.value === "h2v") scalingSelect.value = "Vert-";
+  else if (modeSelect.value === "v2h") scalingSelect.value = "Hor+";
+  syncLabels();
+  updateCalculator();
+});
+
+[srcSelect, dstSelect].forEach(function (select) {
+  select.addEventListener("change", function () {
+    syncLabels();
+    updateCalculator();
+  });
+});
+
+[fovInput, scalingSelect, srcW, srcH, dstW, dstH].forEach(function (input) {
+  const handle = function () {
+    if (input === scalingSelect) syncLabels();
+    updateCalculator();
+  };
+  input.addEventListener("input", handle);
+  input.addEventListener("change", handle);
+});
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+  updateCalculator();
+});
+
+function activeTheme() {
+  const savedTheme = document.documentElement.getAttribute("data-theme");
+  return savedTheme === "light" || savedTheme === "dark"
+    ? savedTheme
+    : colorSchemeQuery.matches ? "dark" : "light";
+}
+
+function syncThemeToggle() {
+  const theme = activeTheme();
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  themeToggle.textContent = nextTheme === "dark" ? "Dark" : "Light";
+  themeToggle.setAttribute("aria-label", "Switch to " + nextTheme + " theme");
+  themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+  themeToggle.title = "Switch to " + nextTheme + " theme";
+}
+
+themeToggle.addEventListener("click", function () {
+  const nextTheme = activeTheme() === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", nextTheme);
+  try {
+    localStorage.setItem("qeo-theme", nextTheme);
+  } catch (error) {}
+  syncThemeToggle();
+});
+
+colorSchemeQuery.addEventListener("change", function () {
+  const savedTheme = document.documentElement.getAttribute("data-theme");
+  if (savedTheme !== "light" && savedTheme !== "dark") syncThemeToggle();
+});
+
+buildSourceList();
+buildGameSelect();
+syncLabels();
+updateCalculator();
+syncThemeToggle();
+</script>
+
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
+</body>
+</html>

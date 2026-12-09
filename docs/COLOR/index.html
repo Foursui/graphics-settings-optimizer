@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="https://foursui.github.io/graphics-settings-optimizer/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color Calibration Helper by Qeo</title>
+  <meta name="description" content="Test patterns for checking brightness, black level, white level, gamma, and color balance on your monitor, by eye.">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("qeo-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (error) {}
+  </script>
+  <style>
+    .header-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem 1.6rem; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+    .theme-toggle { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+    #limits, #before, #patterns, #fix { scroll-margin-top: 6rem; }
+
+    .checklist { margin: 1.25rem 0 0; }
+    .checklist li { margin-bottom: 0.55rem; }
+
+    .pattern { padding: 1.4rem 0; }
+    .pattern-instruction { margin: 0.75rem 0 0; max-width: 48rem; }
+    .pattern-desc { margin: 0.9rem 0 0; font-size: 0.9rem; }
+    .pattern-actions { margin-top: 1.1rem; }
+    .pattern-open[hidden] { display: none; }
+
+    .pattern-stage {
+      display: flex;
+      flex-direction: column;
+      aspect-ratio: 16 / 9;
+      margin: 1.25rem 0 0;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .bands { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
+    .band-labels {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      background: #0b0b0b;
+      color: #a3a3a3;
+      font-size: 0.72rem;
+      line-height: 1;
+      padding: 0.4rem 0;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .ramp { flex: 1 1 auto; min-height: 0; background: linear-gradient(90deg, #000, #fff); }
+    .ramp-labels {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      background: #0b0b0b;
+      color: #a3a3a3;
+      font-size: 0.72rem;
+      line-height: 1;
+      padding: 0.4rem 0;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .gamma-split { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; }
+    .gamma-checker { background: repeating-conic-gradient(#000 0% 25%, #fff 0% 50%); background-size: 8px 8px; }
+    .gamma-solid { background: rgb(188, 188, 188); }
+    .stage-balance { align-items: center; justify-content: center; background: rgb(90, 90, 90); }
+    .gray-patch { width: 42%; max-width: 320px; aspect-ratio: 1 / 1; background: rgb(128, 128, 128); }
+    .colorbars { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    .grad-rows { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); }
+
+    .pattern-bar {
+      display: none;
+      align-items: center;
+      gap: 0.9rem;
+      flex: 0 0 auto;
+      padding: 0.6rem 0.9rem;
+      background: #0b0b0b;
+      color: #d6d6d6;
+      font-size: 0.88rem;
+      line-height: 1.35;
+      border-bottom: 1px solid #262626;
+    }
+    .pattern-bar-text { flex: 1 1 auto; min-width: 0; }
+    .pattern-back {
+      flex: 0 0 auto;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      border: 1px solid #4d4d4d;
+      background: #1c1c1c;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pattern-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+    .pattern-full {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      margin: 0;
+      background: #000;
+      content-visibility: visible;
+      contain-intrinsic-size: none;
+      overflow: hidden;
+    }
+    .pattern-full .pattern-bar { display: flex; }
+    .pattern-full h3,
+    .pattern-full .pattern-instruction,
+    .pattern-full .pattern-desc,
+    .pattern-full .pattern-actions { display: none; }
+    .pattern-full .pattern-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      aspect-ratio: auto;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+
+    html.pattern-active, html.pattern-active body { overflow: hidden; }
+    /* The rest of the site's scroll-reveal animation animates transform on
+       main > section, which would make #patterns a containing block for the
+       fixed overlay. Turn it off while a pattern is open. */
+    html.pattern-active #patterns { content-visibility: visible; animation: none; }
+
+    .warning[hidden] { display: none; }
+
+    @media (max-width: 640px) {
+      .header-links, nav { justify-content: center; }
+      .header-links { gap: 0.5rem 0.9rem; }
+      #limits, #before, #patterns, #fix { scroll-margin-top: 16rem; }
+      .pattern-bar { font-size: 0.8rem; padding: 0.55rem 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <div class="header-links">
+    <nav>
+      <a href="index.html" aria-current="page">Calibration</a>
+      <a href="../gso/index.html">GSO</a>
+      <a href="../GSG/index.html">Glossary</a>
+      <a href="../FOV/index.html">FOV</a>
+      <a href="mailto:contact.zerosui@gmail.com">Contact</a>
+    </nav>
+    <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Color Calibration</h1>
+    <p class="lead">Seven test patterns for checking brightness, black level, white level, gamma, and color balance on the monitor you actually have.</p>
+    <div class="buttons">
+      <a href="#patterns" class="btn primary">Jump to the patterns</a>
+      <a href="#before" class="btn ghost">Before you start &rarr;</a>
+    </div>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What this page does and does not do</h2>
+    <p>Every pattern here is drawn by your browser. The page cannot read your monitor and cannot change it. Any adjustment happens on the monitor itself, through the buttons on it or its menu, or in the color settings that come with Windows or your graphics driver.</p>
+    <p>What you see also depends on the graphics driver, the color profile Windows has loaded, whether HDR is on, and the light in your room. Use these patterns to spot something obviously wrong, by eye. Do not read them as a measurement of your screen.</p>
+  </section>
+
+  <section id="before" aria-labelledby="before-title">
+    <h2 id="before-title">Before you start</h2>
+    <p>Ten seconds of setup makes the checks far more useful.</p>
+    <ul class="clean checklist">
+      <li>Dim the room a little, but do not work in the dark. Your eye adapts to a bright screen, and dark patches start to look wrong.</li>
+      <li>Set brightness to something you would actually use. If it is cranked to maximum for gaming, put it back first.</li>
+      <li>Turn off Night Light, f.lux, or any other color filter, on the PC and on the monitor.</li>
+      <li>Sit at your normal distance, straight in front of the screen. From the side, the panel changes what you see.</li>
+      <li>If HDR is on, read the note above the patterns before you judge anything.</li>
+    </ul>
+  </section>
+
+  <section id="patterns" aria-labelledby="patterns-title">
+    <h2 id="patterns-title">The patterns</h2>
+    <p>Each pattern has a line telling you what to look for. Click Fill the screen to see it edge to edge. Press Escape, or the Back button, to come back.</p>
+
+    <div class="warning notice" id="hdr-note" hidden>
+      <span class="bang">!</span>
+      <p><strong>This display reports that HDR is on.</strong> These patterns are made for standard (SDR) output, so they may look washed out or too bright here. Compare with HDR off in Windows display settings, then turn it back on.</p>
+    </div>
+
+    <section class="pattern" id="black-level" aria-labelledby="black-level-title">
+      <div class="pattern-bar">
+        <button type="button" class="pattern-back">Back</button>
+        <span class="pattern-bar-text"></span>
+      </div>
+      <h3 id="black-level-title">Black level</h3>
+      <p class="pattern-instruction">You should see separate bars for the darkest steps. If the first bars all look the same, raise the black level slightly in the monitor menu. If the bar at 0 looks gray instead of black, lower it.</p>
+      <div class="pattern-stage">
+        <div class="bands">
+          <div style="background:#000000"></div>
+          <div style="background:#010101"></div>
+          <div style="background:#020202"></div>
+          <div style="background:#030303"></div>
+          <div style="background:#040404"></div>
+          <div style="background:#050505"></div>
+          <div style="background:#060606"></div>
+          <div style="background:#070707"></div>
+          <div style="background:#080808"></div>
+        </div>
+        <div class="band-labels">
+          <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+        </div>
+      </div>
+      <div class="pattern-actions">
+        <button type="button" class="btn pattern-open" hidden>Fill the screen</button>
+      </div>
+      <p class="pattern-desc muted">Nine vertical bars, from pure black at the left to RGB 8 at the right, one step per bar.</p>
+    </section>
+
+    <section class="pattern" id="white-level" aria-labelledby="white-level-title">
+      <div class="pattern-bar">
+        <button type="button" class="pattern-back">Back</button>
+        <span class="pattern-bar-text"></span>
+      </div>
+      <h3 id="white-level-title">White level</h3>
+      <p class="pattern-instruction">You should be able to tell 254 and 255 apart. If the last two bars look identical, the white end is clipping. Contrast or brightness is the likely cause. Do not fix it by maxing out brightness.</p>
+      <div class="pattern-stage">
+        <div class="bands">
+          <div style="background:#f7f7f7"></div>
+          <div style="background:#f8f8f8"></div>
+          <div style="background:#f9f9f9"></div>
+          <div style="background:#fafafa"></div>
+          <div style="background:#fbfbfb"></div>
+          <div style="background:#fcfcfc"></div>
+          <div style="background:#fdfdfd"></div>
+          <div style="background:#fefefe"></div>
+          <div style="background:#ffffff"></div>
+        </div>
+        <div class="band-labels">
+          <span>247</span><span>248</span><span>249</span><span>250</span><span>251</span><span>252</span><span>253</span><span>254</span><span>255</span>
+        </div>
+      </div>
+      <div class="pattern-actions">
+        <button type="button" class="btn pattern-open" hidden>Fill the screen</button>
+      </div>
+      <p class="pattern-desc muted">Nine vertical bars, from RGB 247 at the left to pure white at the right.</p>
+    </section>
+
+    <section class="pattern" id="grayscale" aria-labelledby="grayscale-title">
+      <div class="pattern-bar">
+        <button type="button" class="pattern-back">Back</button>
+        <span class="pattern-bar-text"></span>
+      </div>
+      <h3 id="grayscale-title">Grayscale ramp</h3>
+      <p class="pattern-instruction">The ramp should look smooth, with no sudden jumps. At the dark end, the first steps should stay separate instead of merging into one black block. At the bright end, the last steps should stay separate instead of merging into white.</p>
+      <div class="pattern-stage">
+        <div class="ramp"></div>
+        <div class="ramp-labels">
+          <span>0</span><span>32</span><span>64</span><span>96</span><span>128</span><span>159</span><span>191</span><span>223</span><span>255</span>
+        </div>
+      </div>
+      <div class="pattern-actions">
+        <button type="button" class="btn pattern-open" hidden>Fill the screen</button>
+      </div>
+      <p class="pattern-desc muted">One horizontal bar going smoothly from black at the left to white at the right, with nine reference points labeled by their RGB value.</p>
+    </section>
+
+    <section class="pattern" id="gamma" aria-labelledby="gamma-title">
+      <div class="pattern-bar">
+        <button type="button" class="pattern-back">Back</button>
+        <span class="pattern-bar-text"></span>
+      </div>
+      <h3 id="gamma-title">Gamma check</h3>
+      <p class="pattern-instruction">Step back a little, or squint. The fine checkerboard on the left and the flat gray on the right should look about the same brightness. If the checker looks darker, the middle of the curve is too dark. If it looks lighter, the middle is too light. The target is the standard <a href="https://en.wikipedia.org/wiki/SRGB">sRGB curve</a>, the one most web pages and games are made for. This one is a rough check: it depends on how far you sit and how bright the room is.</p>
+      <div class="pattern-stage">
+        <div class="gamma-split">
+          <div class="gamma-checker"></div>
+          <div class="gamma-solid"></div>
+        </div>
+      </div>
+      <div class="pattern-actions">
+        <button type="button" class="btn pattern-open" hidden>Fill the screen</button>
+      </div>
+      <p class="pattern-desc muted">Two panels side by side. On the left, a fine black and white checkerboard. On the right, a flat gray at RGB 188. Both should read as half brightness if the curve is right.</p>
+    </section>
+
+    <section class="pattern" id="color-balance" aria-labelledby="color-balance-title">
+      <div class="pattern-bar">
+        <button type="button" class="pattern-back">Back</button>
+        <span class="pattern-bar-text"></span>
+      </div>
+      <h3 id="color-balance-title">Color balance</h3>
+      <p class="pattern-instruction">The square in the middle should look neutral gray, with no color in it. If it leans green, pink, or blue, the monitor's color temperature or its RGB gain is off. Make small changes, one at a time, and come back to this pattern after each.</p>
+      <div class="pattern-stage stage-balance">
+        <div class="gray-patch"></div>
+      </div>
+      <div class="pattern-actions">
+        <button type="button" class="btn pattern-open" hidden>Fill the screen</button>
+      </div>
+      <p class="pattern-desc muted">A gray square at RGB 128 in the middle, surrounded by a darker gray field at RGB 90.</p>
+    </section>
+
+    <section class="pattern" id="color-bars" aria-labelledby="color-bars-title">
+      <div class="pattern-bar">
+        <button type="button" class="pattern-back">Back</button>
+        <span class="pattern-bar-text"></span>
+      </div>
+      <h3 id="color-bars-title">Color bars</h3>
+      <p class="pattern-instruction">Every bar should be a clean, separate color. Watch for a bar that looks shifted toward the one next to it, or a white bar with a tint. The order is the one used for broadcast test bars: white, yellow, cyan, green, magenta, red, blue. Black is added at the end to check the dark end. The broadcast version uses slightly muted colors; these are full strength.</p>
+      <div class="pattern-stage">
+        <div class="colorbars">
+          <div style="background:#ffffff"></div>
+          <div style="background:#ffff00"></div>
+          <div style="background:#00ffff"></div>
+          <div style="background:#00ff00"></div>
+          <div style="background:#ff00ff"></div>
+          <div style="background:#ff0000"></div>
+          <div style="background:#0000ff"></div>
+          <div style="background:#000000"></div>
+        </div>
+      </div>
+      <div class="pattern-actions">
+        <button type="button" class="btn pattern-open" hidden>Fill the screen</button>
+      </div>
+      <p class="pattern-desc muted">Eight equal vertical bars in white, yellow, cyan, green, magenta, red, blue, and black, in that order.</p>
+    </section>
+
+    <section class="pattern" id="banding" aria-labelledby="banding-title">
+      <div class="pattern-bar">
+        <button type="button" class="pattern-back">Back</button>
+        <span class="pattern-bar-text"></span>
+      </div>
+      <h3 id="banding-title">Banding and gradients</h3>
+      <p class="pattern-instruction">A smooth gradient can show steps where one shade jumps to the next. Steps can come from the screen, from the graphics driver's output settings, or from the image itself, so do not blame the monitor straight away. More bits per channel, or dithering, is what reduces banding.</p>
+      <div class="pattern-stage">
+        <div class="grad-rows">
+          <div style="background:linear-gradient(90deg, #000, #f00)"></div>
+          <div style="background:linear-gradient(90deg, #000, #0f0)"></div>
+          <div style="background:linear-gradient(90deg, #000, #00f)"></div>
+          <div style="background:linear-gradient(90deg, #000, #fff)"></div>
+        </div>
+      </div>
+      <div class="pattern-actions">
+        <button type="button" class="btn pattern-open" hidden>Fill the screen</button>
+      </div>
+      <p class="pattern-desc muted">Four stacked gradients, each running from black at the left to one color at the right: red, then green, then blue, then white.</p>
+    </section>
+
+    <details class="sources">
+      <summary>Where these checks come from</summary>
+      <p class="muted">Sources were read on 9 December 2026. Anything marked Not checked has not been confirmed on a real monitor.</p>
+      <ul class="clean">
+        <li><strong>sRGB curve and the checkerboard test:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/SRGB">sRGB</a>. The article shows that a solid bar and a striped dither at the same brightness should match. Checked 2026-12-09.</li>
+        <li><strong>Color bar order and strength:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/SMPTE_color_bars">SMPTE color bars</a>. The broadcast pattern is seven bars at 75% strength. This page adds black as an eighth bar and draws all of them at full strength. Checked 2026-12-09.</li>
+        <li><strong>Why gradients band:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/Colour_banding">Colour banding</a>. Rounding to the nearest digital level causes it, and more bits or dithering reduces it. Checked 2026-12-09.</li>
+        <li><strong>Black level and white level behavior:</strong> general guidance, not tied to an outside source. The darkest steps merging, or 254 and 255 looking the same, is a common symptom, but every panel differs. Not checked.</li>
+        <li><strong>Monitor menu names:</strong> black level, brightness, contrast, color temperature, and RGB gain. Every model puts these in a different place under a different name, and none of these labels was confirmed on a real monitor. Not checked.</li>
+        <li><strong>HDR behavior of these patterns:</strong> the patterns assume standard dynamic range. No HDR display was available to test them on. Not checked.</li>
+        <li><strong>The Windows HDR setting path:</strong> the route depends on the Windows version. Not checked.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="fix" aria-labelledby="fix-title">
+    <h2 id="fix-title">If something looks off</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Change one thing</h3>
+        <p>Move one control, come back, and look again. Change two at once and you cannot tell which one helped.</p>
+      </div>
+      <div class="card">
+        <h3>Note the old values</h3>
+        <p>Most monitors have a reset option. If yours does not, write down where each control sat before you move it.</p>
+      </div>
+      <div class="card">
+        <h3>Stop when it is good enough</h3>
+        <p>These are eyeball checks at your normal distance. A screen that looks right in your room is doing its job.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="warning">
+    <span class="bang">!</span>
+    <p><strong>A screenshot or phone photo will not tell you the truth.</strong> The camera, and the screen you view the photo on, change the colors before your eye sees them. Judge these patterns directly.</p>
+  </div>
+
+  <noscript>
+    <p class="muted">JavaScript is off, so the full-screen buttons are hidden. Every pattern still shows inline, at page width.</p>
+  </noscript>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>Color Calibration Helper by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script>
+  const themeToggle = document.getElementById("theme-toggle");
+  const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const hdrQuery = window.matchMedia("(dynamic-range: high)");
+  const hdrNote = document.getElementById("hdr-note");
+
+  function activeTheme() {
+    const savedTheme = document.documentElement.getAttribute("data-theme");
+    return savedTheme === "light" || savedTheme === "dark"
+      ? savedTheme
+      : colorSchemeQuery.matches ? "dark" : "light";
+  }
+
+  function syncThemeToggle() {
+    const theme = activeTheme();
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    themeToggle.textContent = nextTheme === "dark" ? "Dark" : "Light";
+    themeToggle.setAttribute("aria-label", "Switch to " + nextTheme + " theme");
+    themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+    themeToggle.title = "Switch to " + nextTheme + " theme";
+  }
+
+  themeToggle.addEventListener("click", function () {
+    const nextTheme = activeTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", nextTheme);
+    try {
+      localStorage.setItem("qeo-theme", nextTheme);
+    } catch (error) {}
+    syncThemeToggle();
+  });
+
+  colorSchemeQuery.addEventListener("change", function () {
+    const savedTheme = document.documentElement.getAttribute("data-theme");
+    if (savedTheme !== "light" && savedTheme !== "dark") syncThemeToggle();
+  });
+
+  function syncHdrNote() {
+    hdrNote.hidden = !hdrQuery.matches;
+  }
+
+  hdrQuery.addEventListener("change", syncHdrNote);
+
+  let activePattern = null;
+  let lastTrigger = null;
+
+  function finishClose() {
+    if (!activePattern) return;
+    const trigger = lastTrigger;
+    activePattern.classList.remove("pattern-full");
+    document.documentElement.classList.remove("pattern-active");
+    activePattern = null;
+    lastTrigger = null;
+    if (trigger) trigger.focus({ preventScroll: true });
+  }
+
+  function closePattern() {
+    if (!activePattern) return;
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () { finishClose(); });
+      return;
+    }
+    finishClose();
+  }
+
+  function openPattern(section, trigger) {
+    if (activePattern) finishClose();
+    const instruction = section.querySelector(".pattern-instruction").textContent.trim();
+    section.querySelector(".pattern-bar-text").textContent = instruction;
+    section.classList.add("pattern-full");
+    document.documentElement.classList.add("pattern-active");
+    activePattern = section;
+    lastTrigger = trigger;
+    section.querySelector(".pattern-back").focus({ preventScroll: true });
+    if (section.requestFullscreen) {
+      section.requestFullscreen().catch(function () {});
+    }
+  }
+
+  document.querySelectorAll(".pattern").forEach(function (section) {
+    const openButton = section.querySelector(".pattern-open");
+    openButton.hidden = false;
+    openButton.addEventListener("click", function () {
+      openPattern(section, openButton);
+    });
+    section.querySelector(".pattern-back").addEventListener("click", closePattern);
+  });
+
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement && activePattern) finishClose();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && activePattern && !document.fullscreenElement) {
+      finishClose();
+    }
+  });
+
+  syncThemeToggle();
+  syncHdrNote();
+</script>
+
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
+</body>
+</html>

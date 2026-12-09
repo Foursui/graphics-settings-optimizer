@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="https://foursui.github.io/graphics-settings-optimizer/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Settings Glossary</title>
+  <meta name="description" content="A plain-language glossary of the graphics and performance settings found in PC game menus.">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("qeo-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (error) {}
+  </script>
+  <style>
+    .header-links { display: flex; align-items: center; gap: 1.6rem; }
+    .theme-toggle { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+    .search-label { display: block; margin: 0 0 0.6rem; font-size: 0.95rem; color: var(--muted); }
+    .search {
+      width: 100%;
+      padding: 0.9rem 1.3rem;
+      border: 1px solid var(--muted);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+    }
+    .search::placeholder { color: var(--muted); opacity: 1; }
+    .search-status { margin: 0.8rem 0 0; font-size: 0.95rem; }
+
+    .letters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.75rem 0 0; }
+    .letters a,
+    .letters span {
+      display: grid;
+      place-items: center;
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 10px;
+      background: var(--pill);
+      color: var(--text);
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 500;
+      text-decoration: none;
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+    .letters .off { background: none; color: var(--muted); cursor: default; }
+    @media (hover: hover) and (pointer: fine) {
+      .letters a:not(.off):hover { transform: translateY(-2px); }
+    }
+
+    .letter-group { margin-top: 2.5rem; }
+    .letter { font-size: 1.5rem; margin: 0 0 0.25rem; }
+    #find, #terms, .letter-group { scroll-margin-top: 6rem; }
+    @media (max-width: 640px) {
+      #find, #terms, .letter-group { scroll-margin-top: 10rem; }
+    }
+    .term-meta, .term-src { font-size: 0.92rem; }
+    .term-meta strong, .term-src strong { color: var(--text); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <div class="header-links">
+    <nav>
+      <a href="index.html" aria-current="page">Glossary</a>
+      <a href="../gso/index.html">GSO</a>
+      <a href="mailto:contact.zerosui@gmail.com">Contact</a>
+    </nav>
+    <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Game Settings<br>Glossary</h1>
+    <p class="lead">Every graphics setting in a game menu, explained the way you would explain it to a friend. What it changes on screen, what it costs in frames, and what it looks like when it goes wrong.</p>
+    <div class="buttons">
+      <a href="#terms" class="btn primary">Browse the terms</a>
+      <a href="#find" class="btn ghost">Search &rarr;</a>
+    </div>
+  </section>
+
+  <section id="find">
+    <h2>Find a setting</h2>
+    <label class="search-label" for="search">Search terms, other names, categories, and explanations</label>
+    <input type="search" id="search" class="search" placeholder="Try shadows, TAA, or frame rate" autocomplete="off" spellcheck="false">
+    <p class="muted search-status" id="search-status" role="status"></p>
+    <nav class="letters" id="letters" aria-label="Letter index">
+      <a href="#letter-A">A</a>
+      <a href="#letter-B">B</a>
+      <a href="#letter-C">C</a>
+      <a href="#letter-D">D</a>
+      <span class="off" aria-disabled="true">E</span>
+      <a href="#letter-F">F</a>
+      <a href="#letter-G">G</a>
+      <a href="#letter-H">H</a>
+      <a href="#letter-I">I</a>
+      <span class="off" aria-disabled="true">J</span>
+      <span class="off" aria-disabled="true">K</span>
+      <a href="#letter-L">L</a>
+      <a href="#letter-M">M</a>
+      <span class="off" aria-disabled="true">N</span>
+      <span class="off" aria-disabled="true">O</span>
+      <span class="off" aria-disabled="true">P</span>
+      <span class="off" aria-disabled="true">Q</span>
+      <a href="#letter-R">R</a>
+      <a href="#letter-S">S</a>
+      <a href="#letter-T">T</a>
+      <a href="#letter-U">U</a>
+      <a href="#letter-V">V</a>
+      <span class="off" aria-disabled="true">W</span>
+      <a href="#letter-X">X</a>
+      <span class="off" aria-disabled="true">Y</span>
+      <span class="off" aria-disabled="true">Z</span>
+    </nav>
+  </section>
+
+  <section>
+    <h2>How to read these entries</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Names vary</h3>
+        <p>Games label the same technique differently. Each entry lists the other names it goes by.</p>
+      </div>
+      <div class="card">
+        <h3>Costs, not verdicts</h3>
+        <p>No setting is good or bad on its own. What matters is what it does to your frame rate on your machine.</p>
+      </div>
+      <div class="card">
+        <h3>Checked against sources</h3>
+        <p>Each entry names where its facts came from and the date they were last checked.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="terms">
+    <h2>Terms</h2>
+    <div id="term-list">
+      <div class="letter-group" id="letter-A" data-letter="A">
+        <h3 class="letter">A</h3>
+        <details id="t-anisotropic-filtering" data-term="Anisotropic filtering">
+          <summary>Anisotropic filtering</summary>
+          <p>Keeps textures sharp on surfaces you see at a shallow angle, like a road running away from you. Ordinary filtering blurs those surfaces, because one pixel covers a long thin strip of texture and only one sample is taken from it. Anisotropic filtering takes several samples along that strip instead. The setting is a ratio: 2x, 4x, 8x, 16x. It uses more texture bandwidth but no extra texture memory.</p>
+          <p><strong>In a game: </strong>A painted lane line on tarmac is crisp at your feet and turns to mush twenty metres ahead. Raise anisotropic filtering and the line stays readable much further down the road.</p>
+          <p class="term-meta"><strong>Also called: </strong>Aniso, AF. <strong>Usually found in: </strong>Textures.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Anisotropic filtering; Microsoft: Anisotropic Texture Filtering (Direct3D 9); Epic: Scalability Reference for Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-anti-aliasing" data-term="Anti-aliasing">
+          <summary>Anti-aliasing</summary>
+          <p>A 3D scene is drawn on a grid of square pixels, so a diagonal line comes out as a staircase. Anti-aliasing softens those steps by taking extra samples along the edge and averaging them. The methods differ a lot in what they sample and what they cost, which is why the other entries in this section exist.</p>
+          <p><strong>In a game: </strong>A power line crossing the sky at a shallow angle shows a row of stair steps that crawl as the camera moves. With anti-aliasing on, the line becomes a soft band that holds still.</p>
+          <p class="term-meta"><strong>Also called: </strong>AA, edge smoothing. <strong>Usually found in: </strong>Anti-aliasing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Spatial anti-aliasing; Epic: Anti-Aliasing and Upscaling in Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-B" data-letter="B">
+        <h3 class="letter">B</h3>
+        <details id="t-bloom" data-term="Bloom">
+          <summary>Bloom</summary>
+          <p>Bright pixels spill a soft glow into the pixels around them. It runs as a blur over the finished frame, before the image is squeezed down to what a monitor can show. Push it too far and the whole picture goes milky. Engines treat it as a moderate cost, because the widest blurs run at a much lower resolution than the frame itself.</p>
+          <p><strong>In a game: </strong>A street lamp at night gets a halo that reaches across the wet road beside it. Turn bloom up too far and the sky around the lamp turns grey instead of black.</p>
+          <p class="term-meta"><strong>Also called: </strong>glow, light bloom. <strong>Usually found in: </strong>Post-processing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Bloom (shader effect); Epic: Bloom in Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-C" data-letter="C">
+        <h3 class="letter">C</h3>
+        <details id="t-chromatic-aberration" data-term="Chromatic aberration">
+          <summary>Chromatic aberration</summary>
+          <p>A lens effect that pulls red, green, and blue slightly apart, most visibly toward the edges of the frame. It imitates the colour fringing a real lens produces. Games do it by scaling the three colour channels outward at slightly different rates, so it costs a little sharpness at the borders. It is a look, not a quality setting, and most games let you switch it off.</p>
+          <p><strong>In a game: </strong>A bright window near the edge of the screen picks up a red fringe on one side and a blue fringe on the other.</p>
+          <p class="term-meta"><strong>Also called: </strong>CA, colour fringing, chromatic distortion. <strong>Usually found in: </strong>Post-processing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Chromatic aberration; Epic: Post Process Effects in Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-contact-shadows" data-term="Contact shadows">
+          <summary>Contact shadows</summary>
+          <p>A small extra shadow pass that finds the spots where an object touches or almost touches the surface under it. Shadow maps are too coarse to resolve those last few millimetres, so objects can look like they hover. Contact shadows march through the depth buffer toward the light to fill the gap. They are cheap, and they only work when the object already casts dynamic shadows.</p>
+          <p><strong>In a game: </strong>A crate on a wooden floor has a thin dark line where its bottom edge meets the boards. Without it the crate seems to float a finger's width above the ground.</p>
+          <p class="term-meta"><strong>Usually found in: </strong>Shadows.</p>
+          <p class="term-src"><strong>Source: </strong>Epic: Contact Shadows in Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-D" data-letter="D">
+        <h3 class="letter">D</h3>
+        <details id="t-depth-of-field" data-term="Depth of field">
+          <summary>Depth of field</summary>
+          <p>Blurs everything in front of and behind a chosen focus distance, the way a camera lens does. The blur grows with distance from the focal plane. It is mostly there for cutscenes and photo modes. The cost scales with how large the blur is allowed to get, and the higher quality methods simulate the shape of the lens aperture.</p>
+          <p><strong>In a game: </strong>In a conversation cutscene the character's face is sharp and the room behind them dissolves into soft blobs of light.</p>
+          <p class="term-meta"><strong>Also called: </strong>DOF, bokeh. <strong>Usually found in: </strong>Post-processing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Depth of field; Epic: Depth of Field in Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-dlss" data-term="DLSS">
+          <summary>DLSS</summary>
+          <p>NVIDIA's upscaler. The game renders at a lower resolution, then DLSS rebuilds a full-resolution image using several frames and the motion data the game provides. It needs an NVIDIA RTX card. NVIDIA also offers a native-resolution mode that only anti-aliases, and a frame generation mode that adds frames the game never rendered.</p>
+          <p><strong>In a game: </strong>In Performance mode the game draws about half the pixels and DLSS reconstructs the rest from earlier frames. NVIDIA describes the result as close to native quality. The lower the mode, the less the upscaler has to work from.</p>
+          <p class="term-meta"><strong>Also called: </strong>Deep Learning Super Sampling, DLSS Super Resolution, DLAA. <strong>Usually found in: </strong>Upscaling.</p>
+          <p class="term-src"><strong>Source: </strong>NVIDIA: DLSS technology page; Wikipedia: Deep Learning Super Sampling. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-dynamic-resolution" data-term="Dynamic resolution">
+          <summary>Dynamic resolution</summary>
+          <p>The game changes its internal render resolution while you play to hold a frame-time target. When the GPU falls behind, resolution drops. When there is headroom, it climbs again. Your monitor still gets the same picture size, so you see small shifts in sharpness instead of a drop in frame rate. Engines set a floor and a ceiling so the image never gets too soft.</p>
+          <p><strong>In a game: </strong>You walk into a heavy scene and the picture gets a touch softer for a few seconds, then sharpens again once you are out. The frame rate counter barely moves either way.</p>
+          <p class="term-meta"><strong>Also called: </strong>dynamic resolution scaling, DRS. <strong>Usually found in: </strong>Performance.</p>
+          <p class="term-src"><strong>Source: </strong>Epic: Dynamic Resolution in Unreal Engine; Wikipedia: Image scaling. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-F" data-letter="F">
+        <h3 class="letter">F</h3>
+        <details id="t-field-of-view" data-term="Field of view">
+          <summary>Field of view</summary>
+          <p>How much of the world the camera sees at once, measured as an angle. A wider setting shows more scene and makes movement feel faster. A narrower one feels like looking through binoculars. Most games quote the vertical angle, so the same number shows a different amount of world on a wider monitor.</p>
+          <p><strong>In a game: </strong>At a narrow setting the edge of a doorway is still on screen when you stand in the middle of the room. Widen it and the doorway slides off the side.</p>
+          <p class="term-meta"><strong>Also called: </strong>FOV, view angle. <strong>Usually found in: </strong>Camera.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Field of view in video games; Unity: Camera.fieldOfView. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-film-grain" data-term="Film grain">
+          <summary>Film grain</summary>
+          <p>A fine random texture laid over the finished frame to imitate photographic film. Engines blend a grain texture into the image at an intensity you choose, often with separate strengths for shadows and highlights. It is a look, not a quality setting. Order matters: if sharpening runs after the grain, the grain gets amplified into coarse speckle.</p>
+          <p><strong>In a game: </strong>Dark scenes pick up a faint salt-and-pepper texture that changes every frame. Turn grain up and the picture looks noisy even in bright areas.</p>
+          <p class="term-meta"><strong>Also called: </strong>grain, film granularity. <strong>Usually found in: </strong>Post-processing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Film grain; Epic: Post Process Effects in Unreal Engine; AMD: Contrast Adaptive Sharpening. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-frame-cap" data-term="Frame cap">
+          <summary>Frame cap</summary>
+          <p>A hard ceiling on how many frames per second the game will render. It stops the GPU running flat out for frames your monitor will never show, which lowers heat, fan noise, and power draw. It also keeps frame delivery even, which often looks smoother than a higher but uneven rate.</p>
+          <p><strong>In a game: </strong>Cap a game at 60 fps on a 144 Hz monitor and the frame rate graph sits flat at 60 instead of bouncing between 70 and 110.</p>
+          <p class="term-meta"><strong>Also called: </strong>frame rate limit, frame rate cap, max frame rate. <strong>Usually found in: </strong>Performance.</p>
+          <p class="term-src"><strong>Source: </strong>NVIDIA: Control Panel Help, Manage 3D Settings; AMD: FSR Frame Generation; Wikipedia: Frame rate. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-frame-generation" data-term="Frame generation">
+          <summary>Frame generation</summary>
+          <p>The game renders its usual frames, and the GPU creates extra frames in between by interpolating between two rendered ones. The displayed frame rate goes up without the game doing more rendering work. Because the new frames are predictions of motion, the vendors pair it with a latency-reduction feature, and AMD advises against using it when the game is already below 60 fps.</p>
+          <p><strong>In a game: </strong>A car crossing the screen is drawn in the game's own frames and filled in between by generated ones. The motion looks fluid, but the frames you are reacting to were rendered a moment earlier.</p>
+          <p class="term-meta"><strong>Also called: </strong>frame interpolation, DLSS Frame Generation, FSR Frame Generation, XeSS Frame Generation. <strong>Usually found in: </strong>Performance.</p>
+          <p class="term-src"><strong>Source: </strong>NVIDIA: DLSS technology page; AMD: FSR Frame Generation; Intel: XeSS 3 for Developers; Wikipedia: Motion interpolation. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-frame-pacing" data-term="Frame pacing">
+          <summary>Frame pacing</summary>
+          <p>How evenly spaced your frames are. Two runs can average the same frame rate and feel completely different. One delivers a frame every 8 milliseconds like clockwork. The other delivers 4, 12, 4, 12. The uneven one feels like stutter. Reviewers measure it with the 1% low, which is the average frame rate of the slowest one percent of frames.</p>
+          <p><strong>In a game: </strong>A counter shows 90 fps, yet the mouse feels jerky in a fast turn. A 1% low of 45 fps explains why.</p>
+          <p class="term-meta"><strong>Also called: </strong>frame time consistency, 1% low, micro stuttering. <strong>Usually found in: </strong>Performance.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Micro stuttering; Wikipedia: Frame rate; NVIDIA: Control Panel Help; Microsoft: DXGI flip model. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-freesync" data-term="FreeSync">
+          <summary>FreeSync</summary>
+          <p>AMD's variable refresh rate technology. A FreeSync monitor changes when it refreshes to match the frames your GPU delivers, so you get neither tearing nor the stutter that comes from waiting on a fixed refresh. It is built on the same Adaptive-Sync standard that VESA added to DisplayPort.</p>
+          <p><strong>In a game: </strong>The frame rate swings between 70 and 100 fps while you play. On a FreeSync display the motion stays even, where a fixed 144 Hz monitor would show a torn seam whenever a frame arrives late.</p>
+          <p class="term-meta"><strong>Also called: </strong>AMD FreeSync. <strong>Usually found in: </strong>Display.</p>
+          <p class="term-src"><strong>Source: </strong>AMD: FSR Frame Generation; VESA: Adaptive-Sync press release; Wikipedia: AMD FreeSync. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-fsr" data-term="FSR">
+          <summary>FSR</summary>
+          <p>AMD's upscaler. The game renders at a lower resolution and FSR reconstructs a full-resolution image. Older versions worked from a single frame and ran on almost any GPU. Current versions use temporal data from several frames, and the newest use a trained model on supported Radeon cards. The modes trade resolution for frame rate: Quality, Balanced, Performance, and Ultra Performance.</p>
+          <p><strong>In a game: </strong>In Performance mode the game draws half the pixels and FSR rebuilds the rest. Thin things like a distant railing lose detail first, because the upscaler has less to work from.</p>
+          <p class="term-meta"><strong>Also called: </strong>FidelityFX Super Resolution, AMD FSR. <strong>Usually found in: </strong>Upscaling.</p>
+          <p class="term-src"><strong>Source: </strong>AMD GPUOpen: FSR SDK; AMD GPUOpen: FSR Upscaling; Wikipedia: GPUOpen. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-fxaa" data-term="FXAA">
+          <summary>FXAA</summary>
+          <p>A cheap post-process filter that finds jagged edges in the finished frame and blends the pixels along them. Because it works on the final image, it also smooths edges inside textures and on transparent objects that other methods miss. The price is a slight softening of high-contrast detail. Epic calls it a good fit for low-end hardware.</p>
+          <p><strong>In a game: </strong>A thin wire fence against a bright sky loses its stair steps, but the fine weave of the fence goes a little blurry with it.</p>
+          <p class="term-meta"><strong>Also called: </strong>Fast Approximate Anti-Aliasing. <strong>Usually found in: </strong>Anti-aliasing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Fast approximate anti-aliasing; Epic: Anti-Aliasing and Upscaling in Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-G" data-letter="G">
+        <h3 class="letter">G</h3>
+        <details id="t-gamma" data-term="Gamma">
+          <summary>Gamma</summary>
+          <p>The curve between the numbers a game writes and the light your screen emits. If the two sides disagree, the middle of the picture is wrong: blacks lift to grey, or dark detail crushes to black. Pure black and pure white stay where they are. Most games expect a monitor on the standard sRGB curve, close to a 2.2 display gamma.</p>
+          <p><strong>In a game: </strong>A dark corridor looks washed out and grey even though the game's brightness slider is at its default. Setting the monitor back to 2.2 puts the shadows back.</p>
+          <p class="term-meta"><strong>Also called: </strong>gamma correction, display gamma. <strong>Usually found in: </strong>Display.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Gamma correction; Unity: Set a project's color space. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-global-illumination" data-term="Global illumination">
+          <summary>Global illumination</summary>
+          <p>Light that has bounced off other surfaces before it reaches your eye. It is what stops a shadowed room from being flat grey, and what makes a red wall throw a faint red tint onto the floor beside it. Engines either bake it into the level ahead of time or compute it live with probes and ray tracing. The live versions cost GPU time every frame.</p>
+          <p><strong>In a game: </strong>A white ball next to a red box picks up a soft red glow on one side. With global illumination off, the ball is evenly lit and the box throws no colour at all.</p>
+          <p class="term-meta"><strong>Also called: </strong>GI, indirect lighting, indirect illumination. <strong>Usually found in: </strong>Lighting.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Global illumination; NVIDIA: RTX Global Illumination; Epic: Lumen Global Illumination and Reflections. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-g-sync" data-term="G-Sync">
+          <summary>G-Sync</summary>
+          <p>NVIDIA's variable refresh rate technology. The monitor refreshes when a new frame is ready instead of on a fixed clock, which removes tearing without making the game wait. NVIDIA sells monitors with its own processor inside, and also validates other adaptive-sync monitors under the G-SYNC Compatible name.</p>
+          <p><strong>In a game: </strong>The game runs at 85 fps on a 144 Hz G-Sync display. Each frame is shown as soon as it is finished, so there is no seam across the picture and no wait for the next refresh.</p>
+          <p class="term-meta"><strong>Also called: </strong>G-SYNC, G-SYNC Compatible, G-SYNC ULTIMATE. <strong>Usually found in: </strong>Display.</p>
+          <p class="term-src"><strong>Source: </strong>NVIDIA: G-SYNC monitors; NVIDIA: Control Panel Help; Wikipedia: Nvidia G-Sync. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-gtao" data-term="GTAO">
+          <summary>GTAO</summary>
+          <p>A newer ambient occlusion method that works out how much nearby geometry blocks the sky above each pixel, using a formula taken from how light actually behaves. The darkening comes out more even than with older screen-space methods. Intel's open implementation reports about 1.4 ms at 4K on an RTX 3070 at its High preset.</p>
+          <p><strong>In a game: </strong>The corner where two walls meet darkens smoothly along its whole length, instead of showing a blotchy patch that moves when you turn.</p>
+          <p class="term-meta"><strong>Also called: </strong>Ground Truth Ambient Occlusion, XeGTAO. <strong>Usually found in: </strong>Ambient occlusion.</p>
+          <p class="term-src"><strong>Source: </strong>Intel: XeGTAO; Wikipedia: Ambient occlusion. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-H" data-letter="H">
+        <h3 class="letter">H</h3>
+        <details id="t-hbao" data-term="HBAO">
+          <summary>HBAO</summary>
+          <p>An ambient occlusion method that looks along several directions on screen and measures how much of the sky each direction has blocked. It gives wider, smoother darkening than the basic version, and NVIDIA's improved variant adds a blur to hide banding. NVIDIA measured about 3.5 ms for the whole pass at 1920x1200 on a GTX 580.</p>
+          <p><strong>In a game: </strong>The gap under a parked car darkens evenly from end to end. With a small radius it reads as a crease. With a large one it reads as soft shade.</p>
+          <p class="term-meta"><strong>Also called: </strong>Horizon-Based Ambient Occlusion, HBAO+. <strong>Usually found in: </strong>Ambient occlusion.</p>
+          <p class="term-src"><strong>Source: </strong>NVIDIA: Horizon-Based Ambient Occlusion Plus; NVIDIA whitepaper: HBAO using Compute Shaders; Wikipedia: Ambient occlusion. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-hdr" data-term="HDR">
+          <summary>HDR</summary>
+          <p>A pipeline that keeps brightness values above what a normal screen can show, then maps them onto a display that can reproduce the extra range. Highlights keep their colour instead of clipping to white, and dark areas keep their detail. It needs an HDR-capable monitor and the feature switched on in both the game and the display settings. Microsoft notes a real scene can span about ten orders of magnitude of brightness, where a standard display covers a little over three.</p>
+          <p><strong>In a game: </strong>Looking out of a dark room toward a sunlit street, the window stays bright without blowing out to pure white, and the furniture inside is still visible.</p>
+          <p class="term-meta"><strong>Also called: </strong>High Dynamic Range, HDR10. <strong>Usually found in: </strong>Display.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: High dynamic range; Microsoft: Advanced Color and high dynamic range. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-I" data-letter="I">
+        <h3 class="letter">I</h3>
+        <details id="t-input-lag" data-term="Input lag">
+          <summary>Input lag</summary>
+          <p>The time between moving the mouse and seeing the result on screen. It is the sum of every stage in between: the device, the game's own logic, the driver, the render queue, the GPU, and the display. A low average frame rate is not the same thing, though the two usually rise together.</p>
+          <p><strong>In a game: </strong>You flick the mouse and the crosshair arrives a beat later than your hand expects. Holding the frame rate at a level the GPU can sustain, and turning off settings that queue frames, shortens that gap.</p>
+          <p class="term-meta"><strong>Also called: </strong>input latency, click-to-photon latency, end-to-end latency. <strong>Usually found in: </strong>Performance.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Input lag; NVIDIA: Reflex SDK. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-L" data-letter="L">
+        <h3 class="letter">L</h3>
+        <details id="t-lens-flare" data-term="Lens flare">
+          <summary>Lens flare</summary>
+          <p>Light scattered inside a camera lens, drawn as a row of discs, rings, or streaks that follow the light source across the screen. Games detect very bright pixels and blur them, then place flare shapes along the line from the light to the centre of the frame. Epic notes the blur cost grows with the square of the blur radius, which is why the brightness threshold is usually set high.</p>
+          <p><strong>In a game: </strong>Turn the camera toward the sun and a line of faint circles stretches across the frame, sliding as the sun moves.</p>
+          <p class="term-meta"><strong>Also called: </strong>flare, veiling glare. <strong>Usually found in: </strong>Post-processing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Lens flare; Epic: Post Process Effects in Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-level-of-detail" data-term="Level of detail">
+          <summary>Level of detail</summary>
+          <p>Swapping a detailed model for a simpler one as it gets further away. A distant object is only a few pixels tall, so nobody can see the triangles that make it up. Engines ship several versions of each model and pick one by how large it appears on screen. Unity notes the switch is abrupt unless cross-fade is turned on.</p>
+          <p><strong>In a game: </strong>A tree on a hillside looks full at fifty metres and becomes a simpler shape at three hundred. Without a cross-fade you can catch the moment it changes if you watch for it.</p>
+          <p class="term-meta"><strong>Also called: </strong>LOD, mesh LOD, LOD bias. <strong>Usually found in: </strong>Geometry.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Level of detail (computer graphics); Unity: Introduction to level of detail. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-M" data-letter="M">
+        <h3 class="letter">M</h3>
+        <details id="t-motion-blur" data-term="Motion blur">
+          <summary>Motion blur</summary>
+          <p>Smears moving things along the direction they are moving, so a fast pan reads as motion instead of a series of sharp stills. The engine builds a map of how fast each pixel moved and blurs along it. It only knows about what is on screen, so shadows and reflections of moving objects do not blur with them.</p>
+          <p><strong>In a game: </strong>Swing the camera across a street and the lampposts streak sideways while the parked cars stay sharp. Many players turn it off because it smears the thing they are trying to aim at.</p>
+          <p class="term-meta"><strong>Also called: </strong>motion smear. <strong>Usually found in: </strong>Post-processing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Motion blur; Epic: Setting Up Motion Blur. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-msaa" data-term="MSAA">
+          <summary>MSAA</summary>
+          <p>Multisample anti-aliasing draws each pixel's edges several times and averages them, so polygon edges come out smooth. It only pays that cost where a triangle actually covers part of a pixel. It does nothing for aliasing inside textures, in materials, or on transparent surfaces, and Epic notes it needs the forward renderer. More samples mean better edges and more GPU work.</p>
+          <p><strong>In a game: </strong>The straight edge of a wall against the sky is clean at 4x. A chain-link fence drawn as a transparent texture still shimmers, because MSAA cannot see inside it.</p>
+          <p class="term-meta"><strong>Also called: </strong>Multisample Anti-Aliasing, MSAA Sample Count. <strong>Usually found in: </strong>Anti-aliasing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Multisample anti-aliasing; Epic: Anti-Aliasing and Upscaling in Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-R" data-letter="R">
+        <h3 class="letter">R</h3>
+        <details id="t-ray-tracing" data-term="Ray tracing">
+          <summary>Ray tracing</summary>
+          <p>Lighting calculated by following rays through the real scene geometry instead of guessing from what is on screen or from data baked into the level. Games usually offer it as separate effects: reflections, shadows, ambient occlusion, and global illumination. The frame is still drawn the normal way, with ray tracing filling in those parts. NVIDIA notes ray-traced reflections can show objects that are off screen, which screen-only methods cannot.</p>
+          <p><strong>In a game: </strong>A mirror on a wall shows the room behind you, including the doorway you cannot see directly. A screen-space reflection would show only what is already in view.</p>
+          <p class="term-meta"><strong>Also called: </strong>RT, ray-traced reflections, ray-traced shadows, DXR. <strong>Usually found in: </strong>Lighting.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Ray tracing (graphics); NVIDIA: KickStart RT SDK; Epic: Lumen Global Illumination and Reflections. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-refresh-rate" data-term="Refresh rate">
+          <summary>Refresh rate</summary>
+          <p>How many times a second your monitor redraws the whole picture. A 144 Hz display can show up to 144 different frames a second, and each one stays on screen for a shorter time, so motion looks smoother. If frames arrive out of step with the display's scanning, two different frames can be on screen at once, which shows up as a torn line.</p>
+          <p><strong>In a game: </strong>A racing game at 90 fps on a 60 Hz monitor shows a horizontal seam that moves up and down the picture as the frames and the scan drift apart.</p>
+          <p class="term-meta"><strong>Also called: </strong>vertical refresh rate, scan rate. <strong>Usually found in: </strong>Display.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Refresh rate; Microsoft: Variable refresh rate displays. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-render-scale" data-term="Render scale">
+          <summary>Render scale</summary>
+          <p>Renders the 3D scene at a percentage of your output resolution and stretches it to fit. Menus and the interface stay at full resolution. At 83% on a 1920x1080 display, the game draws about 1600x900 before scaling. Lower values look softer and lose fine detail. Values above 100% render extra pixels and then shrink them down.</p>
+          <p><strong>In a game: </strong>Drop to 70% and the picture turns visibly soft, and distant foliage smears into a blur. The frame rate rises, because the GPU is drawing far fewer pixels.</p>
+          <p class="term-meta"><strong>Also called: </strong>resolution scale, screen percentage, render resolution. <strong>Usually found in: </strong>Performance.</p>
+          <p class="term-src"><strong>Source: </strong>Epic: Scalability Reference for Unreal Engine; Epic: Screen Percentage with Temporal Upscale; Wikipedia: Image scaling. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-resolution" data-term="Resolution">
+          <summary>Resolution</summary>
+          <p>How many pixels the game sends to your monitor, given as width by height. It is separate from the internal render scale, which decides how many pixels the game draws before scaling. Running below your monitor's native resolution costs sharpness, because the display has to stretch the smaller image onto its own pixel grid.</p>
+          <p><strong>In a game: </strong>A game set to 1280x720 on a 1080p monitor looks soft around every edge, even with every quality setting at maximum.</p>
+          <p class="term-meta"><strong>Also called: </strong>output resolution, display resolution, native resolution. <strong>Usually found in: </strong>Display.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Display resolution; Unity: Screen.SetResolution. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-S" data-letter="S">
+        <h3 class="letter">S</h3>
+        <details id="t-screen-space-reflections" data-term="Screen space reflections">
+          <summary>Screen space reflections</summary>
+          <p>Reflections built from the frame that has already been drawn. The engine walks along the reflected ray inside the depth buffer to find what the surface should be mirroring. It needs no extra scene rendering and updates every frame, but it can only reflect what is currently visible. Anything off screen, or hidden behind something else, simply does not appear.</p>
+          <p><strong>In a game: </strong>A wet road reflects the headlights of the car in front of you. Turn the camera so the car leaves the frame and its reflection vanishes from the road as well.</p>
+          <p class="term-meta"><strong>Also called: </strong>SSR. <strong>Usually found in: </strong>Reflections.</p>
+          <p class="term-src"><strong>Source: </strong>Epic: Screen Space Reflections; Wikipedia: Reflection (computer graphics). <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-shader-compilation" data-term="Shader compilation">
+          <summary>Shader compilation</summary>
+          <p>The first time a game shows a new effect, the driver has to build the code for your specific GPU. That work happens mid-frame, so you get a hitch. It is worst in the first minutes of play and when you enter a new area. Games reduce it by caching compiled shaders on disk and warming them up during loading, which is why the stutter often disappears on a second run.</p>
+          <p><strong>In a game: </strong>The game runs smoothly until the first explosion, then freezes for a quarter of a second. Play the same section again and it does not happen.</p>
+          <p class="term-meta"><strong>Also called: </strong>shader stutter, shader hitches, pipeline state object, PSO. <strong>Usually found in: </strong>Performance.</p>
+          <p class="term-src"><strong>Source: </strong>Microsoft: Direct3D 12 pipeline state cache sample; Unity: Other methods to warm up shaders. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-shadow-distance" data-term="Shadow distance">
+          <summary>Shadow distance</summary>
+          <p>How far from the camera real-time shadows are drawn. Past that range, objects are lit as if nothing were in the way. Distant shadows are small on screen, so the cutoff is hard to notice, especially with fog in the scene. Unity notes that stopping shadow rendering for far objects saves work, and that scenes often look fine without them.</p>
+          <p><strong>In a game: </strong>A hill in the middle distance has no shadow under its trees until you walk closer, and then the shadows appear along its edge.</p>
+          <p class="term-meta"><strong>Also called: </strong>shadow draw distance, shadow range. <strong>Usually found in: </strong>Shadows.</p>
+          <p class="term-src"><strong>Source: </strong>Unity: Shadow Distance. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-shadow-resolution" data-term="Shadow resolution">
+          <summary>Shadow resolution</summary>
+          <p>How many texels the shadow map has. A shadow map is a picture of the scene taken from the light's point of view, and each pixel on screen compares its own depth against that picture. More texels mean a crisper edge and more fine detail in the shadow. Too few and the edge turns into visible steps. Engines often share one large map between several lights, so raising the setting for one light can lower it for another.</p>
+          <p><strong>In a game: </strong>A fence's shadow on the ground shows its posts as blocky rectangles instead of thin lines. Raise the resolution and the posts sharpen, though the bars between them may still merge.</p>
+          <p class="term-meta"><strong>Also called: </strong>shadow quality, shadow map resolution. <strong>Usually found in: </strong>Shadows.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Shadow mapping; Unity: Configure shadow resolution in the Universal Render Pipeline. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-sharpening" data-term="Sharpening">
+          <summary>Sharpening</summary>
+          <p>A filter that boosts contrast at edges so the picture looks crisper. It usually works by subtracting a blurred copy of the image from the original and adding the difference back. Adaptive versions apply less to areas that are already sharp. AMD says its version was designed to bring back detail that temporal anti-aliasing blurs away. Sharpening also amplifies noise, so grain belongs after it, not before.</p>
+          <p><strong>In a game: </strong>A soft upscaled image gets noticeably tighter edges. Push it too far and bright rims appear around dark objects, and film grain turns into coarse speckle.</p>
+          <p class="term-meta"><strong>Also called: </strong>image sharpening, CAS, RCAS, unsharp mask, NVIDIA Image Sharpening. <strong>Usually found in: </strong>Post-processing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Unsharp masking; AMD GPUOpen: Contrast Adaptive Sharpening; NVIDIA: Image Scaling. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-smaa" data-term="SMAA">
+          <summary>SMAA</summary>
+          <p>A post-process anti-aliasing filter that looks for edges in the finished frame, works out which edge pattern each one follows, and blends the pixels along it. It handles diagonal edges better than the simpler filters and keeps more of the original detail. It ships in presets that trade quality against speed, and it can be layered on top of other anti-aliasing.</p>
+          <p><strong>In a game: </strong>A slanted roofline against a bright sky smooths out without the whole roof going soft the way it does with a basic filter.</p>
+          <p class="term-meta"><strong>Also called: </strong>Subpixel Morphological Anti-Aliasing, Enhanced Subpixel Morphological Antialiasing. <strong>Usually found in: </strong>Anti-aliasing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Morphological antialiasing; SMAA project page. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-ssao" data-term="SSAO">
+          <summary>SSAO</summary>
+          <p>Screen space ambient occlusion darkens the creases and corners where surfaces meet, using only the depth of what has already been drawn. It adds a soft contact shade that makes objects look grounded. It affects ambient light only, so it does not replace real shadows. Because it works from the current view, the darkening changes as you move the camera, and it can leave halos around edges.</p>
+          <p><strong>In a game: </strong>The inside corner of a room and the gap beneath a bookshelf are darker than the open wall beside them. Rotate the camera and the dark patches slide slightly.</p>
+          <p class="term-meta"><strong>Also called: </strong>Screen Space Ambient Occlusion. <strong>Usually found in: </strong>Ambient occlusion.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Screen space ambient occlusion; Wikipedia: Ambient occlusion; NVIDIA: HBAO+. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-T" data-letter="T">
+        <h3 class="letter">T</h3>
+        <details id="t-taa" data-term="TAA">
+          <summary>TAA</summary>
+          <p>Temporal anti-aliasing shifts the picture by a fraction of a pixel each frame and blends the new frame with earlier ones. Over several frames each point has been sampled at several positions, so edges smooth out and shimmer dies down. It costs little GPU time but needs careful tuning. Push it too far and moving objects leave trails, and the whole image goes soft.</p>
+          <p><strong>In a game: </strong>A car driving across the screen leaves a faint ghost of its headlights behind it when the history is not rejected properly. Static scenes look clean.</p>
+          <p class="term-meta"><strong>Also called: </strong>Temporal Anti-Aliasing, TXAA, TSSAA. <strong>Usually found in: </strong>Anti-aliasing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Temporal anti-aliasing; Epic: Anti-Aliasing and Upscaling in Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-tessellation" data-term="Tessellation">
+          <summary>Tessellation</summary>
+          <p>Adds real triangles to a surface on the GPU, so detail shows up in the silhouette as well as in the shading. The game sends a coarse patch and the graphics card subdivides it according to how close the camera is. Microsoft notes this saves memory and bandwidth, because a detailed surface can be generated from a small model.</p>
+          <p><strong>In a game: </strong>A curved car bonnet is drawn with a handful of large triangles far away and a smooth curve when you stand next to it.</p>
+          <p class="term-meta"><strong>Also called: </strong>hardware tessellation. <strong>Usually found in: </strong>Geometry.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Tessellation (computer graphics); Microsoft: Tessellation Stages (Direct3D 11). <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-texture-resolution" data-term="Texture resolution">
+          <summary>Texture resolution</summary>
+          <p>How large the images wrapped onto surfaces are. Bigger textures stay crisp when you stand close to a wall or a character's jacket. Engines cap the largest version a surface may use, often by dropping one or more halvings of the texture. It changes nothing about geometry or lighting. Epic notes that texture memory is one of the largest costs on the GPU, and that a game with spare memory may show no difference between high and low.</p>
+          <p><strong>In a game: </strong>At a low setting a painted sign on a wall is readable from across the room but turns to mush when you walk up to it.</p>
+          <p class="term-meta"><strong>Also called: </strong>texture quality, texture detail, mipmap limit. <strong>Usually found in: </strong>Textures.</p>
+          <p class="term-src"><strong>Source: </strong>Unity: Quality settings tab reference; Epic: Scalability Reference for Unreal Engine; Wikipedia: Mipmap. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-texture-streaming" data-term="Texture streaming">
+          <summary>Texture streaming</summary>
+          <p>Loading lower-resolution versions of textures first and swapping in sharper ones as you get closer. It keeps memory use under a fixed budget, because the game never holds every texture at full size. The engine watches how large each surface appears and requests the next version when there is room. When the storage device is slow, the swap arrives late and you see it happen.</p>
+          <p><strong>In a game: </strong>You round a corner and a brick wall appears rough and blotchy, then snaps into sharp focus a moment later.</p>
+          <p class="term-meta"><strong>Also called: </strong>mipmap streaming, texture pop-in. <strong>Usually found in: </strong>Textures.</p>
+          <p class="term-src"><strong>Source: </strong>Epic: Texture Streaming Overview; Unity: Introduction to mipmap streaming; Wikipedia: Texture mapping. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-tone-mapping" data-term="Tone mapping">
+          <summary>Tone mapping</summary>
+          <p>Squeezing the wide range of brightness a game renders into the narrower range your screen can show. Without it, anything brighter than white clips and loses its colour. Different curves give different looks, so the same scene can appear contrasty, flat, or washed out depending on which one the game uses. Microsoft calls the process inherently lossy, since some information has to be thrown away.</p>
+          <p><strong>In a game: </strong>A sunlit courtyard and the shaded doorway beside it are both readable at once, instead of the doorway going black or the courtyard going white.</p>
+          <p class="term-meta"><strong>Also called: </strong>tonemapping, tone curve. <strong>Usually found in: </strong>Post-processing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Tone mapping; Microsoft: HDR Lighting (Direct3D 9). <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-trilinear-filtering" data-term="Trilinear filtering">
+          <summary>Trilinear filtering</summary>
+          <p>Blends between the different sizes of a texture so detail fades out with distance instead of dropping in steps. Without it you can see a line where a surface switches from one version of its texture to the next. The cost is a slightly softer picture, because two versions are always mixed together.</p>
+          <p><strong>In a game: </strong>A cobbled street shows a visible band where the stones suddenly change size as the road recedes. With trilinear filtering the stones shrink gradually and the band disappears.</p>
+          <p class="term-meta"><strong>Also called: </strong>mipmap filtering. <strong>Usually found in: </strong>Textures.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Texture filtering; Microsoft: Texture Filtering with Mipmaps (Direct3D 9). <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-triple-buffering" data-term="Triple buffering">
+          <summary>Triple buffering</summary>
+          <p>Using three frame buffers instead of two, so the game can keep drawing while one finished frame waits for the monitor. With two buffers and vertical sync on, the game has to stop and wait every time the monitor is not ready, which wastes time. A third buffer lets it carry on. The cost is one more frame sitting in the queue, which adds to input lag.</p>
+          <p><strong>In a game: </strong>With vertical sync on and two buffers, the frame rate drops to half your refresh rate whenever the game misses a frame. A third buffer lets it recover to full rate.</p>
+          <p class="term-meta"><strong>Also called: </strong>buffer count, multiple buffering. <strong>Usually found in: </strong>Frame pacing.</p>
+          <p class="term-src"><strong>Source: </strong>NVIDIA: Control Panel Help; Microsoft: DXGI flip model; Microsoft: IDXGISwapChain2::SetMaximumFrameLatency; Wikipedia: Multiple buffering. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-U" data-letter="U">
+        <h3 class="letter">U</h3>
+        <details id="t-upscaling" data-term="Upscaling">
+          <summary>Upscaling</summary>
+          <p>Drawing the game at a lower resolution and rebuilding the picture at your monitor's full resolution. It is the cheapest way to buy frame rate, because the GPU draws far fewer pixels. Simple versions stretch a single frame. Better ones combine several frames with motion data, which recovers detail and anti-aliases at the same time. Thin geometry and fine texture detail are the first things to suffer.</p>
+          <p><strong>In a game: </strong>A game that manages 45 fps at native resolution reaches 80 fps when it renders at half resolution and upscales, at the cost of a slightly softer picture.</p>
+          <p class="term-meta"><strong>Also called: </strong>resolution scaling, temporal upscaling, spatial upscaling. <strong>Usually found in: </strong>Upscaling.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Image scaling; NVIDIA: DLSS; AMD GPUOpen: FSR 2; Epic: Screen Percentage with Temporal Upscale. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-V" data-letter="V">
+        <h3 class="letter">V</h3>
+        <details id="t-view-distance" data-term="View distance">
+          <summary>View distance</summary>
+          <p>How far away objects are still drawn. Past the limit the renderer skips them entirely. Older games cut whole chunks of terrain. Newer ones usually cut small props, grass, and trees. A short view distance is often hidden with fog. Raising it means more objects on screen every frame, which is why it sits with the performance settings.</p>
+          <p><strong>In a game: </strong>Grass and small bushes appear a few metres in front of you as you walk, and a hill's trees pop in as you get closer.</p>
+          <p class="term-meta"><strong>Also called: </strong>draw distance, render distance, view distance scale. <strong>Usually found in: </strong>Geometry.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Draw distance; Epic: Scalability Reference for Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-vignette" data-term="Vignette">
+          <summary>Vignette</summary>
+          <p>Darkens the corners and edges of the frame, leaving the centre brighter. It copies the way a real lens lets less light through at the edges, and games use it to pull your eye to the middle of the picture. It is a look, not a quality setting, and it costs almost nothing.</p>
+          <p><strong>In a game: </strong>The four corners of the screen are a few shades darker than the middle, which makes the horizon feel like it sits inside a soft frame.</p>
+          <p class="term-meta"><strong>Also called: </strong>vignetting. <strong>Usually found in: </strong>Post-processing.</p>
+          <p class="term-src"><strong>Source: </strong>Wikipedia: Vignetting; Epic: Post Process Effects in Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-volumetric-fog" data-term="Volumetric fog">
+          <summary>Volumetric fog</summary>
+          <p>Fog that light passes through, so lamps and windows cast visible shafts and glows in the haze. The engine fills the space in front of the camera with a coarse grid of samples, works out how much fog and light sit in each cell, and blends the result over the frame. Because the grid is coarse, fast-changing lights leave trails. Epic measured about 1 ms on a PS4 at its High setting and about 3 ms on a GTX 970 at Epic.</p>
+          <p><strong>In a game: </strong>Sunlight through a row of trees shows as separate beams hanging in the morning mist, and a torch in a dark cave carries a cone of light with it.</p>
+          <p class="term-meta"><strong>Also called: </strong>volumetric lighting, light shafts. <strong>Usually found in: </strong>Lighting.</p>
+          <p class="term-src"><strong>Source: </strong>Epic: Volumetric Fog in Unreal Engine. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-vrr" data-term="VRR">
+          <summary>VRR</summary>
+          <p>Variable refresh rate. Instead of redrawing on a fixed clock, the monitor waits for the next frame and refreshes then. Frames are shown the moment they are ready, so there is no tearing and no waiting for the next refresh. VESA added the Adaptive-Sync standard to DisplayPort in 2014, and it had been part of the embedded DisplayPort specification since 2009. G-Sync and FreeSync are both forms of it.</p>
+          <p><strong>In a game: </strong>The game runs anywhere between 50 and 70 fps and the picture stays whole, where a fixed-rate monitor would tear and stutter in the same scene.</p>
+          <p class="term-meta"><strong>Also called: </strong>variable refresh rate, Adaptive-Sync, VESA AdaptiveSync. <strong>Usually found in: </strong>Display.</p>
+          <p class="term-src"><strong>Source: </strong>VESA: Adaptive-Sync press release; NVIDIA: Control Panel Help; Wikipedia: Variable refresh rate. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+        <details id="t-v-sync" data-term="V-Sync">
+          <summary>V-Sync</summary>
+          <p>Vertical sync makes the game wait until the monitor is between scans before showing a new frame. That removes tearing completely. It also caps the frame rate at your refresh rate, and when the game cannot hold that rate, frames arrive at uneven intervals. NVIDIA's driver panel offers off, on, and adaptive modes that only sync while the frame rate is above the refresh rate.</p>
+          <p><strong>In a game: </strong>With vertical sync on, a fast camera turn is clean but the game sits at 60 fps on a 60 Hz screen. Turn it off and the frame rate climbs, and a torn seam appears across the picture in fast pans.</p>
+          <p class="term-meta"><strong>Also called: </strong>vertical sync, vsync, Adaptive VSync. <strong>Usually found in: </strong>Frame pacing.</p>
+          <p class="term-src"><strong>Source: </strong>NVIDIA: Control Panel Help, Manage 3D Settings; AMD: FSR Frame Generation; Wikipedia: Screen tearing. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+      <div class="letter-group" id="letter-X" data-letter="X">
+        <h3 class="letter">X</h3>
+        <details id="t-xess" data-term="XeSS">
+          <summary>XeSS</summary>
+          <p>Intel's upscaler. It renders at a lower resolution and rebuilds the image with a trained model, in the same family as DLSS and FSR. It runs fastest on Intel Arc cards, which have dedicated matrix hardware, and also runs on other recent GPUs through a slower fallback path. Intel offers several presets that trade resolution for frame rate, plus a native-resolution anti-aliasing mode.</p>
+          <p><strong>In a game: </strong>On an Arc card in Performance mode the game draws under half the pixels and XeSS fills in the rest, which is where most of the frame rate gain comes from.</p>
+          <p class="term-meta"><strong>Also called: </strong>Xe Super Sampling, Intel XeSS. <strong>Usually found in: </strong>Upscaling.</p>
+          <p class="term-src"><strong>Source: </strong>Intel: XeSS 3 for Developers; Intel: XeSS SDK; Wikipedia: Intel Arc. <strong>Checked: </strong>2026-12-09.</p>
+        </details>
+      </div>
+    </div>
+    <p class="muted" id="no-results" hidden>No matching terms.</p>
+  </section>
+
+  <div class="warning">
+    <span class="bang">!</span>
+    <p><strong>Labels differ from game to game.</strong> The same technique can sit under a different name, and some games hide it entirely. These entries describe the technique itself, not one particular menu.</p>
+  </div>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>GSG by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script src="terms.js"></script>
+<script>
+  (function () {
+    var terms = typeof GSG_TERMS !== "undefined" ? GSG_TERMS : [];
+
+    var listEl = document.getElementById("term-list");
+    var lettersEl = document.getElementById("letters");
+    var searchEl = document.getElementById("search");
+    var statusEl = document.getElementById("search-status");
+    var emptyEl = document.getElementById("no-results");
+    var toggle = document.getElementById("theme-toggle");
+    var scheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function make(tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function labelled(cls, pairs) {
+      var p = make("p", cls);
+      pairs.forEach(function (pair) {
+        if (!pair[1]) return;
+        if (pair[0]) p.appendChild(make("strong", null, pair[0]));
+        p.appendChild(document.createTextNode(pair[1]));
+      });
+      return p;
+    }
+
+    function slug(term) {
+      return "t-" + term.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    }
+
+    function buildTerm(t) {
+      var d = make("details");
+      d.id = slug(t.term);
+      d.setAttribute("data-term", t.term);
+      d.appendChild(make("summary", null, t.term));
+      d.appendChild(make("p", null, t.explanation));
+      d.appendChild(labelled(null, [["In a game: ", t.example]]));
+      d.appendChild(labelled("term-meta", [
+        ["Also called: ", t.aliases && t.aliases.length ? t.aliases.join(", ") + ". " : ""],
+        ["Usually found in: ", t.category + "."]
+      ]));
+      d.appendChild(labelled("term-src", [
+        ["Source: ", t.source + ". "],
+        ["Checked: ", (t.checked ? t.checked : "not checked yet") + "."]
+      ]));
+      return d;
+    }
+
+    if (terms.length) {
+      listEl.textContent = "";
+      lettersEl.textContent = "";
+
+      var byLetter = [];
+      var seen = {};
+      terms.forEach(function (t) {
+        if (!seen[t.letter]) {
+          seen[t.letter] = [];
+          byLetter.push(t.letter);
+        }
+        seen[t.letter].push(t);
+      });
+
+      byLetter.forEach(function (L) {
+        var group = make("div", "letter-group");
+        group.id = "letter-" + L;
+        group.setAttribute("data-letter", L);
+        group.appendChild(make("h3", "letter", L));
+        seen[L].forEach(function (t) { group.appendChild(buildTerm(t)); });
+        listEl.appendChild(group);
+      });
+
+      var letterNodes = {};
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function (L) {
+        var node;
+        if (seen[L]) {
+          node = make("a", null, L);
+          node.href = "#letter-" + L;
+        } else {
+          node = make("span", "off", L);
+          node.setAttribute("aria-disabled", "true");
+        }
+        letterNodes[L] = node;
+        lettersEl.appendChild(node);
+      });
+
+      function haystack(t) {
+        return [t.term, t.category, t.explanation].concat(t.aliases || []).join(" ").toLowerCase();
+      }
+
+      function applyFilter() {
+        var query = searchEl.value.trim().toLowerCase();
+        var visible = 0;
+        var perLetter = {};
+
+        terms.forEach(function (t) {
+          var show = !query || haystack(t).indexOf(query) !== -1;
+          document.getElementById(slug(t.term)).hidden = !show;
+          if (show) {
+            visible++;
+            perLetter[t.letter] = (perLetter[t.letter] || 0) + 1;
+          }
+        });
+
+        listEl.querySelectorAll(".letter-group").forEach(function (group) {
+          group.hidden = !perLetter[group.getAttribute("data-letter")];
+        });
+
+        Object.keys(letterNodes).forEach(function (L) {
+          var node = letterNodes[L];
+          if (node.tagName !== "A") return;
+          if (perLetter[L]) {
+            node.classList.remove("off");
+            node.removeAttribute("aria-disabled");
+            node.href = "#letter-" + L;
+          } else {
+            node.classList.add("off");
+            node.setAttribute("aria-disabled", "true");
+            node.removeAttribute("href");
+          }
+        });
+
+        emptyEl.hidden = visible > 0;
+        statusEl.textContent = query ? "Showing " + visible + " of " + terms.length + " terms." : "";
+      }
+
+      searchEl.addEventListener("input", applyFilter);
+    }
+
+    function activeTheme() {
+      var saved = document.documentElement.getAttribute("data-theme");
+      return saved === "light" || saved === "dark" ? saved : (scheme.matches ? "dark" : "light");
+    }
+
+    function syncToggle() {
+      var theme = activeTheme();
+      var next = theme === "dark" ? "light" : "dark";
+      toggle.textContent = next === "dark" ? "Dark" : "Light";
+      toggle.setAttribute("aria-label", "Switch to " + next + " theme");
+      toggle.setAttribute("aria-pressed", String(theme === "dark"));
+    }
+
+    toggle.addEventListener("click", function () {
+      var next = activeTheme() === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("qeo-theme", next);
+      } catch (error) {}
+      syncToggle();
+    });
+
+    scheme.addEventListener("change", function () {
+      var saved = document.documentElement.getAttribute("data-theme");
+      if (saved !== "light" && saved !== "dark") syncToggle();
+    });
+
+    syncToggle();
+  })();
+</script>
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
+</body>
+</html>

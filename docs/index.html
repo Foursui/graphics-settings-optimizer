@@ -17,6 +17,9 @@
   <a href="index.html" class="logo">Qeo</a>
   <nav>
     <a href="gso/index.html">GSO</a>
+    <a href="GSG/index.html">GSG</a>
+    <a href="FOV/index.html">FOV</a>
+    <a href="COLOR/index.html">Color</a>
     <a href="mailto:contact.zerosui@gmail.com">Contact</a>
   </nav>
 </header>
@@ -26,19 +29,53 @@
     <h1>Tools for gamers,<br>built with care.</h1>
     <p class="lead">Qeo is a small project making the best tools for gamers. We build software that helps you get the most out of the hardware you already own.</p>
     <div class="buttons">
-      <a href="gso/index.html" class="btn primary">Explore GSO</a>
-      <a href="gso/download.html" class="btn">Download</a>
+      <a href="#tools" class="btn primary">Explore tools</a>
     </div>
   </section>
 
-  <section>
+  <section id="tools">
     <h2>Our tools</h2>
+    <style>
+      #tools .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #tools a.card { display: block; text-decoration: none; color: inherit; }
+      @media (max-width: 640px) {
+        #tools .grid { grid-template-columns: minmax(0, 1fr); }
+      }
+    </style>
     <div class="grid">
-      <div class="card">
+      <a href="gso/index.html" class="card">
         <h3>GSO</h3>
         <p>Graphics Settings Optimizer. Reads your PC, finds your installed games, and suggests four settings presets. Available now in development.</p>
-      </div>
-      <div class="card">
+      </a>
+      <a href="GSG/index.html" class="card" style="--c: var(--cyan)">
+        <h3>Game Settings Glossary</h3>
+        <p>Plain-language explanations of the graphics and performance settings in your game menus. What each one changes on screen, and what it costs you in frame rate.</p>
+      </a>
+      <a href="FOV/index.html" class="card" style="--c: var(--emerald)">
+        <h3>FOV Converter</h3>
+        <p>Converts field of view between horizontal and vertical values and between aspect ratios. Shows the formula so you can check the number.</p>
+      </a>
+      <a href="COLOR/index.html" class="card" style="--c: var(--rose)">
+        <h3>Color Calibration Helper</h3>
+        <p>Shows test patterns for brightness, contrast, and color balance, so you can check your monitor by eye. It cannot read or change the monitor itself.</p>
+      </a>
+      <a href="POLLING/index.html" class="card" style="--c: var(--violet)">
+        <h3>Mouse Polling Rate Test</h3>
+        <p>Estimates how often the browser receives mouse movement during a five second test. It is an estimate of the event rate, not a measurement of your mouse.</p>
+      </a>
+      <a href="AUDIO/index.html" class="card" style="--c: var(--amber)">
+        <h3>Audio Latency Notes</h3>
+        <p>Explains where audio delay comes from on a gaming headset, and includes a calculator that turns buffer size and sample rate into milliseconds.</p>
+      </a>
+      <a href="REFRESH/index.html" class="card" style="--c: var(--cyan)">
+        <h3>Refresh Rate Latency</h3>
+        <p>Shows how long each frame stays on screen at common refresh rates, and the gap between them. The numbers come from a formula, not a measurement.</p>
+      </a>
+      <a href="KEYS/index.html" class="card" style="--c: var(--amber)">
+        <h3>Key Rollover Tester</h3>
+        <p>Shows which key presses the browser receives when you hold several keys together. It reports what arrived in one browser, not what the keyboard's hardware can do.</p>
+      </a>
+      <div class="card" style="grid-column: 1 / -1">
         <h3>More coming</h3>
         <p>Qeo is just getting started. New tools for gamers will be announced here as they are ready.</p>
       </div>

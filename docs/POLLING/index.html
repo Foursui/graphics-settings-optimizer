@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="https://foursui.github.io/graphics-settings-optimizer/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mouse Polling Rate Test by Qeo</title>
+  <meta name="description" content="Estimate how often this browser receives mouse movement events, with a five second pointer test. An estimate, not a measurement of the mouse.">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("qeo-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (error) {}
+  </script>
+  <style>
+    .header-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem 1.6rem; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+    .theme-toggle { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+    #limits, #test, #how, #faq { scroll-margin-top: 6rem; }
+
+    .tester {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 1.85rem;
+      margin: 2rem 0;
+      contain: layout paint;
+    }
+    .pad {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 0.6rem;
+      min-height: 260px;
+      padding: 1.5rem;
+      border: 2px dashed var(--border-strong);
+      border-radius: 14px;
+      background: var(--bg);
+      color: var(--muted);
+      text-align: center;
+      touch-action: none;
+      user-select: none;
+    }
+    .pad.pad-live { border-style: solid; border-color: var(--violet); background: var(--surface); color: var(--text); }
+    .pad-count {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(2.2rem, 7vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .pad-count[hidden] { display: none; }
+    .pad-text { margin: 0; max-width: 26rem; }
+
+    .test-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin-top: 1.4rem; }
+    .test-actions .btn[hidden] { display: none; }
+    .copy-state { margin: 0; font-size: 0.9rem; color: var(--muted); }
+
+    .result { margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--border); }
+    .result[hidden] { display: none; }
+    .result-kicker { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+    .result-value {
+      margin: 0.3rem 0 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(2.6rem, 8vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .result-value[hidden] { display: none; }
+    .result-value .unit { font-size: 0.4em; letter-spacing: 0; }
+    .result-estimate { margin: 0.4rem 0 0; color: var(--muted); }
+    .result-estimate[hidden] { display: none; }
+    .result-no-move { margin: 0.6rem 0 0; font-weight: 500; }
+    .result-no-move[hidden] { display: none; }
+    .result-meta {
+      list-style: none;
+      margin: 1.3rem 0 0;
+      padding: 0;
+      display: grid;
+      gap: 0.35rem;
+      color: var(--muted);
+      font-size: 0.97rem;
+    }
+    .result-meta li[hidden] { display: none; }
+    .result-meta strong { color: var(--text); font-weight: 600; }
+    .result-note { margin: 1rem 0 0; font-size: 0.9rem; color: var(--muted); }
+    .warning[hidden] { display: none; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 640px) {
+      .header-links, nav { justify-content: center; }
+      .header-links { gap: 0.5rem 0.9rem; }
+      #limits, #test, #how, #faq { scroll-margin-top: 19rem; }
+      .tester { padding: 1.25rem; }
+      .pad { min-height: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <div class="header-links">
+    <nav>
+      <a href="../gso/index.html">GSO</a>
+      <a href="../GSG/index.html">Glossary</a>
+      <a href="../FOV/index.html">FOV</a>
+      <a href="../COLOR/index.html">Calibration</a>
+      <a href="mailto:contact.zerosui@gmail.com">Contact</a>
+    </nav>
+    <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Polling Rate</h1>
+    <p class="lead">Move the mouse in a box for five seconds and see how many movement events this browser hands to the page. It is an estimate of the event rate, not your mouse's real polling rate.</p>
+    <div class="buttons">
+      <a href="#test" class="btn primary">Start the test</a>
+      <a href="#limits" class="btn ghost">What it can't tell you &rarr;</a>
+    </div>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What the number means</h2>
+    <p>The browser never sees your mouse's hardware polling rate. It sees events after the operating system and the browser have processed them, and it may merge several real moves into one update or drop some along the way.</p>
+    <p>The event rate also depends on the browser, the operating system, your display's refresh rate, and whether this tab is in front. The result can be lower than the rate your mouse reports. Treat it as an estimate of what reached this page, not a benchmark.</p>
+    <p>To check the real rate, use a dedicated polling tester or the software from your mouse maker.</p>
+  </section>
+
+  <section id="test" aria-labelledby="test-title">
+    <h2 id="test-title">Run the test</h2>
+    <p>Click Start test, then keep the mouse moving inside the box for five seconds. Circles or a figure eight work well. The first half second is ignored so the start does not skew the number.</p>
+
+    <div class="tester">
+      <div class="pad" id="pad">
+        <p class="pad-count" id="pad-count" hidden></p>
+        <p class="pad-text" id="pad-text">Move the mouse in this box.</p>
+      </div>
+
+      <div class="test-actions">
+        <button type="button" class="btn primary" id="start" hidden>Start test</button>
+        <button type="button" class="btn" id="again" hidden>Run again</button>
+        <button type="button" class="btn" id="copy" hidden>Copy result</button>
+        <p class="copy-state" id="copy-state" role="status"></p>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <p class="result-kicker">Estimated event rate</p>
+        <p class="result-value" id="rate-block"><span id="rate">0</span> <span class="unit">Hz</span></p>
+        <p class="result-estimate" id="rate-estimate">(estimate)</p>
+        <p class="result-no-move" id="no-move" hidden></p>
+
+        <ul class="result-meta">
+          <li><strong>Method:</strong> <span id="method">Pointer events</span></li>
+          <li><strong>Window:</strong> 5.0 s, first 0.5 s ignored</li>
+          <li><strong>Events counted:</strong> <span id="events">0</span></li>
+          <li id="refresh-line" hidden><strong>Display refresh:</strong> about <span id="refresh">60</span> Hz (browser estimate)</li>
+          <li id="focus-line" hidden>This tab lost focus during the test, so the number may be low.</li>
+        </ul>
+
+        <div class="warning notice" id="low-note" hidden>
+          <span class="bang">!</span>
+          <p><strong>Below 125 Hz.</strong> The browser may be merging events, or the test may be running in a slow tab. Run it again before you conclude anything about the mouse.</p>
+        </div>
+
+        <p class="result-note">This is the rate this page received. The real rate can be higher.</p>
+      </div>
+    </div>
+
+    <p class="sr-only" id="announce" aria-live="polite"></p>
+  </section>
+
+  <section id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it counts</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Pointer events, not packets</h3>
+        <p>The page listens for pointermove while the test runs. Every move the browser delivers is counted once, then the listener is removed when the window ends.</p>
+      </div>
+      <div class="card">
+        <h3>Merged moves</h3>
+        <p>A browser can fold several real moves into one pointermove. getCoalescedEvents() opens that bundle and counts the pieces. If the method is missing, the page counts plain pointermove events and says so in the result.</p>
+      </div>
+      <div class="card">
+        <h3>A fixed window</h3>
+        <p>Timing uses performance.now(), a high-resolution clock that does not jump when the system clock changes. The rate is the event count divided by the 4.5 seconds that are actually measured.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions, answered</h2>
+
+    <details>
+      <summary>My mouse reports a high rate. Why is this lower?</summary>
+      <p>The mouse's own figure is measured at the device. This page cannot see that. It only counts movement the browser hands over, and the browser can merge several movements into one event before any page code runs.</p>
+    </details>
+
+    <details>
+      <summary>Is a higher number better?</summary>
+      <p>Not on its own. The number says what reached this tab. A busy browser can produce a low number from a fast mouse, and a slow mouse in a quiet tab can look steady. Compare runs on the same machine instead of comparing numbers between people.</p>
+    </details>
+
+    <details>
+      <summary>Why does the number change between runs?</summary>
+      <p>How fast you move, what else the machine is doing, and whether the tab stayed in front all move the result. MDN notes that pointermove can fire at a very high rate and depends on the speed of the pointer, the machine, and other running work. Run it a few times and read the spread.</p>
+    </details>
+
+    <details>
+      <summary>What does coalesced mean?</summary>
+      <p>The browser can hold on to a pointermove that has not been processed yet, then fold later moves into it. getCoalescedEvents() returns those folded events so they can be counted separately. MDN marks the method as limited availability and secure-context only, which is why there is a fallback.</p>
+    </details>
+
+    <details>
+      <summary>Does a trackpad or touch screen work?</summary>
+      <p>pointermove covers any pointing device, so a trackpad or a finger can move the count too. The result then describes that device's event stream, not a mouse's.</p>
+    </details>
+
+    <details class="sources">
+      <summary>Where these claims come from</summary>
+      <p class="muted">Sources were read on 9 December 2026. Anything marked Not checked has not been confirmed on hardware.</p>
+      <ul class="clean">
+        <li><strong>Pointermove events:</strong> MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/pointermove_event">Element: pointermove event</a>. It fires when a pointer changes position, may carry coalesced events, and its rate depends on pointer speed and machine load. Checked 2026-12-09.</li>
+        <li><strong>getCoalescedEvents:</strong> MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/getCoalescedEvents">PointerEvent: getCoalescedEvents()</a>. Returns the events merged into one pointermove, and is limited availability and secure-context only. Checked 2026-12-09.</li>
+        <li><strong>performance.now:</strong> MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Performance/now">Performance: now()</a>. A monotonic high-resolution timestamp, coarsened to 100 microseconds outside cross-origin isolated pages. Checked 2026-12-09.</li>
+        <li><strong>Display refresh estimate:</strong> derived in this page from requestAnimationFrame timing. Browsers do not hand this page a refresh number, so it can be capped or throttled. Not checked.</li>
+        <li><strong>What the operating system does between the mouse and the browser:</strong> the limits above are plain explanation, with no single source read. Not checked.</li>
+        <li><strong>Trackpad and touch results:</strong> pointermove covers pointing devices, but this test was not run on a trackpad or touch screen. Not checked.</li>
+      </ul>
+    </details>
+  </section>
+
+  <div class="warning">
+    <span class="bang">!</span>
+    <p><strong>One low number does not mean a broken mouse.</strong> The browser sits between the mouse and this page, and it decides how often the page hears about movement. Change the browser and the number can change.</p>
+  </div>
+
+  <noscript>
+    <p class="muted">The test needs JavaScript. The instructions and the limits above still apply. Nothing is uploaded or saved.</p>
+  </noscript>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>Mouse Polling Rate Test by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script>
+  const TEST_MS = 5000;
+  const WARMUP_MS = 500;
+  const MEASURED_SECONDS = (TEST_MS - WARMUP_MS) / 1000;
+
+  const LIMITS_TEXT = "This counts the pointer events this page received. It is not your mouse's hardware polling rate. Browsers can merge or drop events, and the rate depends on the OS, the browser, the display, and whether the tab is in front. Use a dedicated tester or the mouse maker's software to verify. Not a benchmark.";
+
+  const themeToggle = document.getElementById("theme-toggle");
+  const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+  const pad = document.getElementById("pad");
+  const padText = document.getElementById("pad-text");
+  const padCount = document.getElementById("pad-count");
+  const startBtn = document.getElementById("start");
+  const againBtn = document.getElementById("again");
+  const copyBtn = document.getElementById("copy");
+  const copyState = document.getElementById("copy-state");
+  const result = document.getElementById("result");
+  const rateBlock = document.getElementById("rate-block");
+  const rateEl = document.getElementById("rate");
+  const rateEstimate = document.getElementById("rate-estimate");
+  const noMove = document.getElementById("no-move");
+  const methodEl = document.getElementById("method");
+  const eventsEl = document.getElementById("events");
+  const refreshLine = document.getElementById("refresh-line");
+  const refreshEl = document.getElementById("refresh");
+  const focusLine = document.getElementById("focus-line");
+  const lowNote = document.getElementById("low-note");
+  const announce = document.getElementById("announce");
+
+  const coalescedSupported = (function () {
+    try {
+      return typeof PointerEvent !== "undefined" && typeof PointerEvent.prototype.getCoalescedEvents === "function";
+    } catch (error) {
+      return false;
+    }
+  })();
+
+  const methodLabel = coalescedSupported
+    ? "Coalesced pointer events (getCoalescedEvents)"
+    : "Pointer events (getCoalescedEvents not available)";
+
+  let running = false;
+  let moveTimes = [];
+  let frameDeltas = [];
+  let lastFrame = 0;
+  let startAt = 0;
+  let endTimer = 0;
+  let tickTimer = 0;
+  let rafId = 0;
+  let sawHidden = false;
+  let lastResult = null;
+
+  function activeTheme() {
+    const savedTheme = document.documentElement.getAttribute("data-theme");
+    return savedTheme === "light" || savedTheme === "dark"
+      ? savedTheme
+      : colorSchemeQuery.matches ? "dark" : "light";
+  }
+
+  function syncThemeToggle() {
+    const theme = activeTheme();
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    themeToggle.textContent = nextTheme === "dark" ? "Dark" : "Light";
+    themeToggle.setAttribute("aria-label", "Switch to " + nextTheme + " theme");
+    themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+    themeToggle.title = "Switch to " + nextTheme + " theme";
+  }
+
+  themeToggle.addEventListener("click", function () {
+    const nextTheme = activeTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", nextTheme);
+    try {
+      localStorage.setItem("qeo-theme", nextTheme);
+    } catch (error) {}
+    syncThemeToggle();
+  });
+
+  colorSchemeQuery.addEventListener("change", function () {
+    const savedTheme = document.documentElement.getAttribute("data-theme");
+    if (savedTheme !== "light" && savedTheme !== "dark") syncThemeToggle();
+  });
+
+  function handleMove(event) {
+    if (!running) return;
+    const at = performance.now();
+    if (at - startAt > TEST_MS) return;
+
+    let list;
+    if (coalescedSupported) {
+      try {
+        list = event.getCoalescedEvents();
+      } catch (error) {
+        list = null;
+      }
+    }
+    if (!list || !list.length) list = [event];
+
+    for (let i = 0; i < list.length; i++) moveTimes.push(at);
+  }
+
+  function handleVisibility() {
+    if (document.hidden) sawHidden = true;
+  }
+
+  function sampleFrame(ts) {
+    if (!running) return;
+    if (ts > lastFrame) frameDeltas.push(ts - lastFrame);
+    lastFrame = ts;
+    rafId = requestAnimationFrame(sampleFrame);
+  }
+
+  function tick() {
+    const left = Math.max(0, TEST_MS - (performance.now() - startAt));
+    padCount.textContent = (left / 1000).toFixed(1) + " s";
+  }
+
+  function estimateRefresh() {
+    if (frameDeltas.length < 20) return null;
+    const sorted = frameDeltas.slice().sort(function (a, b) { return a - b; });
+    const median = sorted[Math.floor(sorted.length / 2)];
+    if (!median || median <= 0) return null;
+    const hz = 1000 / median;
+    if (!Number.isFinite(hz) || hz < 10 || hz > 1000) return null;
+    return Math.round(hz / 5) * 5;
+  }
+
+  function startTest() {
+    if (running) return;
+    running = true;
+    moveTimes = [];
+    frameDeltas = [];
+    sawHidden = false;
+    lastResult = null;
+    startAt = performance.now();
+
+    result.hidden = true;
+    copyState.textContent = "";
+    startBtn.hidden = true;
+    againBtn.hidden = true;
+    copyBtn.hidden = true;
+    pad.classList.add("pad-live");
+    padCount.hidden = false;
+    padCount.textContent = "5.0 s";
+    padText.textContent = "Keep moving.";
+    announce.textContent = "Test started. Keep moving the mouse.";
+
+    pad.addEventListener("pointermove", handleMove);
+    document.addEventListener("visibilitychange", handleVisibility);
+    endTimer = setTimeout(finishTest, TEST_MS);
+    tickTimer = setInterval(tick, 100);
+
+    lastFrame = performance.now();
+    rafId = requestAnimationFrame(sampleFrame);
+  }
+
+  function finishTest() {
+    if (!running) return;
+    running = false;
+
+    clearTimeout(endTimer);
+    clearInterval(tickTimer);
+    cancelAnimationFrame(rafId);
+    pad.removeEventListener("pointermove", handleMove);
+    document.removeEventListener("visibilitychange", handleVisibility);
+
+    pad.classList.remove("pad-live");
+    padCount.hidden = true;
+    padText.textContent = "Test finished. The result is below.";
+
+    const counted = moveTimes.filter(function (at) {
+      return at >= startAt + WARMUP_MS && at <= startAt + TEST_MS;
+    }).length;
+
+    const enough = counted >= 5;
+    const rawRate = counted / MEASURED_SECONDS;
+    const roundedRate = enough ? Math.round(rawRate / 10) * 10 : 0;
+    const refresh = estimateRefresh();
+
+    rateBlock.hidden = !enough;
+    rateEstimate.hidden = !enough;
+    noMove.hidden = enough;
+    eventsEl.textContent = String(counted);
+    methodEl.textContent = methodLabel;
+    refreshLine.hidden = refresh === null;
+    refreshEl.textContent = refresh === null ? "" : String(refresh);
+    focusLine.hidden = !sawHidden;
+    lowNote.hidden = !(enough && roundedRate < 125);
+
+    if (enough) {
+      rateEl.textContent = String(roundedRate);
+      noMove.textContent = "";
+    } else {
+      noMove.textContent = "Not enough movement reached the page in the window. Run it again and keep the mouse moving inside the box.";
+    }
+
+    lastResult = {
+      enough: enough,
+      rate: roundedRate,
+      count: counted,
+      refresh: refresh,
+      sawHidden: sawHidden
+    };
+
+    result.hidden = false;
+    againBtn.hidden = false;
+    copyBtn.hidden = false;
+    againBtn.focus({ preventScroll: true });
+
+    announce.textContent = enough
+      ? "Test finished. Estimated event rate " + roundedRate + " hertz. This is an estimate."
+      : "Test finished. Not enough movement to give an estimate.";
+  }
+
+  function copyTextFor(data) {
+    const lines = ["Mouse Polling Rate Test by Qeo"];
+    if (data.enough) {
+      lines.push("Estimated event rate: " + data.rate + " Hz (estimate)");
+    } else {
+      lines.push("No estimate: fewer than 5 events reached the page in the window.");
+    }
+    lines.push("Method: " + methodLabel);
+    lines.push("Window: 5.0 s, first 0.5 s ignored");
+    lines.push("Events counted: " + data.count);
+    if (data.refresh !== null) {
+      lines.push("Display refresh: about " + data.refresh + " Hz (browser estimate)");
+    }
+    if (data.sawHidden) {
+      lines.push("Note: the tab lost focus during the test.");
+    }
+    lines.push("");
+    lines.push(LIMITS_TEXT);
+    return lines.join("\n");
+  }
+
+  function legacyCopy(text) {
+    const box = document.createElement("textarea");
+    box.value = text;
+    box.setAttribute("readonly", "");
+    box.style.position = "fixed";
+    box.style.top = "-1000px";
+    document.body.append(box);
+    box.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (error) {
+      ok = false;
+    }
+    box.remove();
+    return ok;
+  }
+
+  function copyResult() {
+    if (!lastResult) return;
+    const text = copyTextFor(lastResult);
+
+    function done(ok) {
+      copyState.textContent = ok ? "Copied to the clipboard." : "Copy did not work. Select the result text by hand.";
+      announce.textContent = copyState.textContent;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        done(true);
+      }).catch(function () {
+        done(legacyCopy(text));
+      });
+    } else {
+      done(legacyCopy(text));
+    }
+  }
+
+  startBtn.hidden = false;
+  startBtn.addEventListener("click", startTest);
+  againBtn.addEventListener("click", startTest);
+  copyBtn.addEventListener("click", copyResult);
+
+  syncThemeToggle();
+</script>
+
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
+</body>
+</html>
