@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driver Clean Install Helper Troubleshooting</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <style>
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c0c11;
+      --surface: #15151c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f7;
+      --muted: #9b9dab;
+      --pill: #1c1c26;
+      --violet: #a78bfa;
+      --cyan: #67e8f9;
+      --emerald: #6ee7b7;
+      --amber: #fcd34d;
+      --rose: #fda4af;
+      --glow-violet: rgba(167, 139, 250, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 22px -14px rgba(0, 0, 0, 0.7);
+      --warn-bg: #2a2212;
+      --warn-text: #fde68a;
+      --warn-border: rgba(252, 211, 77, 0.35);
+      --warn-dot: #fcd34d;
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("qeo-theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+      } catch (error) {}
+    })();
+  </script>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="download.html">Download</a>
+    <a href="troubleshooting.html" aria-current="page">Troubleshooting</a>
+    <a href="faq.html">FAQ</a>
+    <a href="mailto:contact.zerosui@gmail.com">Contact</a>
+  </nav>
+  <button type="button" class="btn" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+</header>
+
+<main>
+  <section class="hero" style="padding-bottom:1rem">
+    <h1>Troubleshooting</h1>
+    <p class="lead">What to do when the app or the steps do not look right.</p>
+  </section>
+
+  <section>
+    <h2>The GPU shows as unknown</h2>
+    <p>Windows did not return a usable graphics card name. Continue to the vendor screen and pick the maker by hand. The app does not guess the vendor.</p>
+  </section>
+
+  <section>
+    <h2>This is a laptop with two GPUs</h2>
+    <p>A laptop can report an integrated GPU and a dedicated GPU. Choose the card your clean install is for before you follow the steps. The steps apply to that card.</p>
+  </section>
+
+  <section>
+    <h2>A step says &ldquo;not yet verified&rdquo;</h2>
+    <p>The app has not checked that step against the current vendor page. It marks the instruction as a generic description, not current guidance. Read the official vendor page before you act.</p>
+  </section>
+
+  <section>
+    <h2>SmartScreen or antivirus blocks the file</h2>
+    <p>The build is unsigned, so Windows may warn about an unknown publisher. If you downloaded the file from this site, compare its SHA-256 with the value on the <a href="download.html">download page</a>. If the values do not match, do not run it. Contact the developer.</p>
+  </section>
+
+  <section>
+    <h2>Still stuck?</h2>
+    <p>If the app is open, use <strong>Copy diagnostics</strong> and paste the result into your email. Include what you were doing and what you saw.</p>
+    <p>Email <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a> with your Windows version, the GPU name the app showed, and the step that went wrong.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>Driver Clean Install Helper by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+
+  (function () {
+    var root = document.documentElement;
+    var toggle = document.getElementById("theme-toggle");
+    var media = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function activeTheme() {
+      var saved = root.getAttribute("data-theme");
+      if (saved === "light" || saved === "dark") return saved;
+      return media.matches ? "dark" : "light";
+    }
+
+    function syncThemeToggle() {
+      if (!toggle) return;
+      var dark = activeTheme() === "dark";
+      var label = dark ? "Switch to light theme" : "Switch to dark theme";
+      toggle.textContent = dark ? "Light" : "Dark";
+      toggle.setAttribute("aria-label", label);
+      toggle.setAttribute("aria-pressed", String(dark));
+      toggle.title = label;
+    }
+
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        var next = activeTheme() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("qeo-theme", next);
+        } catch (error) {}
+        syncThemeToggle();
+      });
+    }
+
+    if (media.addEventListener) {
+      media.addEventListener("change", function () {
+        var saved = root.getAttribute("data-theme");
+        if (saved !== "light" && saved !== "dark") syncThemeToggle();
+      });
+    }
+
+    syncThemeToggle();
+  })();
+</script>
+</body>
+</html>

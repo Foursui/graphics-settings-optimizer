@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download DriverHelper</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <style>
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c0c11;
+      --surface: #15151c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f7;
+      --muted: #9b9dab;
+      --pill: #1c1c26;
+      --violet: #a78bfa;
+      --cyan: #67e8f9;
+      --emerald: #6ee7b7;
+      --amber: #fcd34d;
+      --rose: #fda4af;
+      --glow-violet: rgba(167, 139, 250, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 22px -14px rgba(0, 0, 0, 0.7);
+      --warn-bg: #2a2212;
+      --warn-text: #fde68a;
+      --warn-border: rgba(252, 211, 77, 0.35);
+      --warn-dot: #fcd34d;
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("qeo-theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+      } catch (error) {}
+    })();
+  </script>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="download.html" aria-current="page">Download</a>
+    <a href="troubleshooting.html">Troubleshooting</a>
+    <a href="faq.html">FAQ</a>
+    <a href="mailto:contact.zerosui@gmail.com">Contact</a>
+  </nav>
+  <button type="button" class="btn" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Download DriverHelper</h1>
+    <p class="lead">Download the zip, then extract it and run the app. No installer.</p>
+    <div class="buttons">
+      <a href="DOWNLOAD_HREF_HERE" class="btn primary" download>Download DriverHelper.exe</a>
+    </div>
+    <p class="muted">Windows 10 or 11, 64-bit. Download the zip, then extract it before running DriverHelper.exe.</p>
+    <p class="muted" style="margin-top:1.5rem">Version 1.0.0 (development build)</p>
+  </section>
+
+  <section>
+    <h2>Steps</h2>
+    <ol class="steps">
+      <li>Extract the zip to a folder you can find again.</li>
+      <li>Open the folder and run <code>DriverHelper.exe</code>.</li>
+      <li>If Windows SmartScreen appears, click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>System requirements</h2>
+    <ul class="clean">
+      <li>Windows 10 or 11 (64-bit)</li>
+      <li>About 100 MB of free disk space</li>
+    </ul>
+  </section>
+
+  <div class="warning notice" role="note">
+    <span class="bang">!</span>
+    <div>
+      <p><strong>About antivirus warnings.</strong> DriverHelper is unsigned, so some antivirus programs and Windows SmartScreen may flag it. Before you run it, check the file yourself:</p>
+      <ul class="clean">
+        <li>Scan result: <a href="PASTE_VIRUSTOTAL_LINK_HERE" target="_blank" rel="noopener">VirusTotal report</a></li>
+        <li>SHA-256: <code>PASTE_SHA256_HERE</code></li>
+      </ul>
+      <p>If the hash doesn't match the file you downloaded, don't run it, and <a href="mailto:contact.zerosui@gmail.com">contact the developer</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>Driver Clean Install Helper by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+
+  (function () {
+    var root = document.documentElement;
+    var toggle = document.getElementById("theme-toggle");
+    var media = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function activeTheme() {
+      var saved = root.getAttribute("data-theme");
+      if (saved === "light" || saved === "dark") return saved;
+      return media.matches ? "dark" : "light";
+    }
+
+    function syncThemeToggle() {
+      if (!toggle) return;
+      var dark = activeTheme() === "dark";
+      var label = dark ? "Switch to light theme" : "Switch to dark theme";
+      toggle.textContent = dark ? "Light" : "Dark";
+      toggle.setAttribute("aria-label", label);
+      toggle.setAttribute("aria-pressed", String(dark));
+      toggle.title = label;
+    }
+
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        var next = activeTheme() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("qeo-theme", next);
+        } catch (error) {}
+        syncThemeToggle();
+      });
+    }
+
+    if (media.addEventListener) {
+      media.addEventListener("change", function () {
+        var saved = root.getAttribute("data-theme");
+        if (saved !== "light" && saved !== "dark") syncThemeToggle();
+      });
+    }
+
+    syncThemeToggle();
+  })();
+</script>
+</body>
+</html>
