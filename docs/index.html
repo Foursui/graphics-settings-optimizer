@@ -36,8 +36,11 @@
   <section id="tools">
     <h2>Our tools</h2>
     <style>
-      #tools .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #tools .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       #tools a.card { display: block; text-decoration: none; color: inherit; }
+      @media (max-width: 900px) {
+        #tools .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
       @media (max-width: 640px) {
         #tools .grid { grid-template-columns: minmax(0, 1fr); }
       }
@@ -74,6 +77,10 @@
       <a href="KEYS/index.html" class="card" style="--c: var(--amber)">
         <h3>Key Rollover Tester</h3>
         <p>Shows which key presses the browser receives when you hold several keys together. It reports what arrived in one browser, not what the keyboard's hardware can do.</p>
+      </a>
+      <a href="KEYBIND/index.html" class="card" style="--c: var(--cyan)">
+        <h3>Keybind Conflict Finder</h3>
+        <p>Finds keys bound to more than one action in a keybind list you paste in. It runs entirely in your browser and changes nothing.</p>
       </a>
       <div class="card" style="grid-column: 1 / -1">
         <h3>More coming</h3>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="https://foursui.github.io/graphics-settings-optimizer/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keybind Conflict Finder</title>
+  <meta name="description" content="Paste your keybinds and see which keys are bound twice, which keys Windows or common apps often take, and which actions have no key.">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("qeo-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (error) {}
+  </script>
+  <style>
+    .header-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem 1.6rem; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+    .theme-toggle { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+    h1 { font-size: clamp(2.1rem, 5.5vw, 4.4rem); }
+
+    #limits, #checker, #copy, #conflicts, #why, #cant, #reserved, #faq, #sources { scroll-margin-top: 6rem; }
+
+    .src { margin: 0.7rem 0 0; font-size: 0.85rem; color: var(--muted); max-width: 46rem; }
+
+    /* The shared code chip puts violet on the pill background, which falls short of AA in light theme. */
+    code { background: var(--surface); color: var(--violet); }
+
+    .field-label { display: block; font-weight: 600; margin: 0 0 0.5rem; }
+    .binds-input {
+      display: block;
+      width: 100%;
+      min-height: 14rem;
+      padding: 1rem 1.1rem;
+      font-family: "Consolas", "SFMono-Regular", monospace;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      resize: vertical;
+    }
+    .binds-input:focus-visible {
+      outline: 2px solid var(--violet);
+      outline-offset: 3px;
+    }
+    .hint { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 1.1rem 0 0; }
+    .controls .btn { padding: 0.7rem 1.4rem; font-size: 0.95rem; }
+
+    .limit-note {
+      margin: 1.2rem 0 0;
+      padding: 0.9rem 1.2rem;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      border-radius: 14px;
+      font-weight: 600;
+    }
+    .limit-note[hidden] { display: none; }
+
+    .summary {
+      margin: 1.6rem 0 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .report-empty { margin: 0.8rem 0 0; color: var(--muted); }
+    .report-empty[hidden] { display: none; }
+
+    .report { display: grid; gap: 1.75rem; margin-top: 1.4rem; }
+    .report-title { margin: 0 0 0.8rem; }
+    .report-list { display: grid; gap: 1rem; }
+    .report .card { animation: none; padding: 1.4rem 1.5rem; }
+    .report .card ul { margin: 0.5rem 0 0.6rem; }
+    .report .card li { margin-bottom: 0.35rem; }
+    .report .card .meta { margin-top: 0.5rem; font-size: 0.85rem; }
+    .report .card .raw-line {
+      font-family: "Consolas", "SFMono-Regular", monospace;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .copy-status { margin: 0.8rem 0 0; min-height: 1.3em; font-size: 0.9rem; color: var(--muted); }
+
+    .noscript {
+      margin: 1.2rem 0 0;
+      padding: 1rem 1.25rem;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      border-radius: 14px;
+    }
+    .noscript p { margin: 0; }
+
+    @media (max-width: 1040px) {
+      #limits, #checker, #copy, #conflicts, #why, #cant, #reserved, #faq, #sources { scroll-margin-top: 7.5rem; }
+    }
+    @media (max-width: 1000px) {
+      #limits, #checker, #copy, #conflicts, #why, #cant, #reserved, #faq, #sources { scroll-margin-top: 9rem; }
+    }
+    @media (max-width: 640px) {
+      .header-links, nav { justify-content: center; }
+      .header-links { gap: 0.5rem 0.9rem; }
+      #limits, #checker, #copy, #conflicts, #why, #cant, #reserved, #faq, #sources { scroll-margin-top: 14.5rem; }
+      .binds-input { min-height: 11rem; padding: 0.85rem 0.9rem; }
+      .report .card { padding: 1.15rem 1.2rem; }
+      .summary { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <div class="header-links">
+    <nav>
+      <a href="../REFRESH/index.html">Refresh</a>
+      <a href="../gso/index.html">GSO</a>
+      <a href="../AUDIO/index.html">Audio</a>
+      <a href="../GSG/index.html">Glossary</a>
+    </nav>
+    <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Keybind Conflict Finder</h1>
+    <p class="lead">Paste your keybinds and see which keys are bound twice, which keys Windows or common apps often take, and which actions have no key at all.</p>
+    <div class="buttons">
+      <a href="#checker" class="btn primary">Paste your binds</a>
+      <a href="#limits" class="btn ghost">Read the limits &rarr;</a>
+    </div>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What this page can and cannot tell you</h2>
+    <div class="warning">
+      <span class="bang">!</span>
+      <p><strong>This page only reads the text you paste.</strong> It does not read game config files, the registry, running programs, or your keyboard, and it does not change any binding.</p>
+    </div>
+    <ul class="clean">
+      <li>Each game or app decides its own bindings. A duplicate here is a duplicate in the text you pasted. The game may handle it differently, for example by allowing the same key in two different contexts.</li>
+      <li>The reserved list shows keys that Windows or common apps often take. It does not show what your system actually reserves. Your overlays, drivers, and other software can reserve more.</li>
+      <li>Some key combinations cannot be bound by any app, such as Ctrl+Alt+Delete. The page says so when one shows up in your list.</li>
+      <li>To fix a conflict, change the binding in the game or app's own menu.</li>
+    </ul>
+    <p class="src">The reserved entries come from Microsoft, Keyboard shortcuts in Windows, and Google Chrome Help, Chrome keyboard shortcuts, both checked 2026-12-10. The claims about overlays, drivers, and games handling keys differently were not checked against documentation, so they are marked checked null.</p>
+  </section>
+
+  <section id="checker" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check your binds</h2>
+    <label class="field-label" for="binds">Paste your keybinds</label>
+    <textarea id="binds" class="binds-input" rows="12" spellcheck="false" autocomplete="off" aria-describedby="binds-hint"></textarea>
+    <p class="hint" id="binds-hint">One binding per line. Up to 500 lines or 50 KB. Nothing you paste is saved or sent anywhere.</p>
+    <div class="controls">
+      <button type="button" class="btn" id="load-example">Load example</button>
+      <button type="button" class="btn" id="clear">Clear</button>
+      <button type="button" class="btn" id="copy-report">Copy report</button>
+    </div>
+    <p class="limit-note" id="limit-note" hidden></p>
+    <p class="summary" id="summary" role="status">Found 0 conflicts, 0 reserved keys, 0 unbound actions.</p>
+    <p class="report-empty" id="report-empty">Nothing to check yet. Paste one binding per line.</p>
+    <div class="report" id="report"></div>
+    <p class="copy-status" id="copy-status" role="status"></p>
+    <noscript>
+      <div class="noscript">
+        <p>The checker needs JavaScript. The instructions, the limits, and the reserved list are still on this page.</p>
+      </div>
+    </noscript>
+  </section>
+
+  <section id="copy" aria-labelledby="copy-title">
+    <h2 id="copy-title">How to copy your binds</h2>
+    <p>Open the controls screen in your game and read the list. Copy it by hand, one binding per line, then paste it above.</p>
+    <p>A config file works too. Copy the lines that pair an action with a key and leave the rest out.</p>
+    <p>The page reads four line shapes:</p>
+    <ul class="clean">
+      <li><code>Action: Key</code></li>
+      <li><code>Action = Key</code></li>
+      <li><code>Action&lt;TAB&gt;Key</code></li>
+      <li><code>Action, Key</code></li>
+    </ul>
+    <p>The first separator on the line decides the split. A blank line, or a line that starts with <code>#</code> or <code>//</code>, is skipped. A line with no separator is listed under Could not read, with its line number. The page never guesses a key.</p>
+    <p>A key name the page does not know is kept as you typed it and listed under Key names not recognized. It is still compared, so two lines with the same odd name will still show as a duplicate.</p>
+  </section>
+
+  <section id="conflicts" aria-labelledby="conflicts-title">
+    <h2 id="conflicts-title">What counts as a conflict</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Duplicates</h3>
+        <p>Two or more actions on the same key. The page lists every action in the group. If the same action appears twice on the same key, that is not a conflict.</p>
+      </div>
+      <div class="card">
+        <h3>Shared base keys</h3>
+        <p>The same key used with different modifiers, such as Q and Ctrl+Q. Many games allow this, so the page shows it as a note.</p>
+      </div>
+      <div class="card">
+        <h3>Reserved keys</h3>
+        <p>Keys that Windows or common apps often take. The page shows the reason and where the information came from.</p>
+      </div>
+      <div class="card">
+        <h3>No key set</h3>
+        <p>An action with an empty key. These are not conflicts, just gaps you can see.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="why" aria-labelledby="why-title">
+    <h2 id="why-title">Why a reserved key may still work in a game</h2>
+    <p>Windows does not always see the key first. A game running full screen can keep a key that would otherwise open a system menu.</p>
+    <p>Overlays work the other way. A chat or recording overlay can take a key for itself, and then the game never receives it.</p>
+    <p>So a reserved key is a question to test in the game, not a verdict.</p>
+    <p class="src">Not checked against documentation: the claims that some games receive input before Windows and that overlays can take keys are marked checked null.</p>
+  </section>
+
+  <section id="cant" aria-labelledby="cant-title">
+    <h2 id="cant-title">What the page can't check</h2>
+    <ul class="clean">
+      <li>Running programs, and what they currently bind.</li>
+      <li>Drivers and overlay software.</li>
+      <li>Game rules, such as bindings that only apply in one context.</li>
+      <li>Whether your keyboard registers the combination at all. The <a href="../KEYS/index.html">Key Rollover Tester</a> shows what a browser receives when several keys are held.</li>
+    </ul>
+    <p>It also cannot tell you whether a binding is saved. Reload or close the page and the pasted text is gone.</p>
+  </section>
+
+  <section id="reserved" aria-labelledby="reserved-title">
+    <h2 id="reserved-title">Reserved keys this page knows about</h2>
+    <p>This is a short list. Other software can reserve more keys, and Windows settings can change some of these.</p>
+    <ul class="clean">
+      <li><code>Win</code> Opens or closes the Start menu. Windows also uses it with other keys for system shortcuts. Scope: Windows. Source: Microsoft, Keyboard shortcuts in Windows. Checked 2026-12-10.</li>
+      <li><code>Alt+Tab</code> Switches between open windows. Holding Alt and pressing Tab again cycles through them. Scope: Windows. Source: Microsoft, Keyboard shortcuts in Windows. Checked 2026-12-10.</li>
+      <li><code>Ctrl+Alt+Delete</code> Opens the Windows security screen, with lock, switch user, sign out, change password, and Task Manager. Scope: Cannot be bound. Source: Microsoft, Keyboard shortcuts in Windows. Checked 2026-12-10.</li>
+      <li><code>Ctrl+Shift+Esc</code> Opens Task Manager. Scope: Windows. Source: Microsoft, Keyboard shortcuts in Windows. Checked 2026-12-10.</li>
+      <li><code>PrintScreen</code> Captures the screen to the clipboard. Windows 11 opens a region picker for it, and that behavior can be turned off in Settings. Scope: Windows. Source: Microsoft, Keyboard shortcuts in Windows. Checked 2026-12-10.</li>
+      <li><code>Win+G</code> Opens the Game Bar. Scope: Windows. Source: Microsoft, Keyboard shortcuts in Windows. Checked 2026-12-10.</li>
+      <li><code>Win+Shift+S</code> Captures part of the screen to the clipboard, ready for the Snipping Tool. Scope: Windows. Source: Microsoft, Keyboard shortcuts in Windows. Checked 2026-12-10.</li>
+      <li><code>Alt+F4</code> Closes the active window. With no windows open it asks about shutting down. Scope: Windows. Source: Microsoft, Keyboard shortcuts in Windows. Checked 2026-12-10.</li>
+      <li><code>Alt+Enter</code> Toggles full screen in many apps. Microsoft documents it as showing properties in File Explorer, so the full-screen behavior is unchecked here. Scope: Common app. Source: Microsoft, Keyboard shortcuts in Windows. Checked: null.</li>
+      <li><code>F11</code> Turns full-screen mode on and off in Chrome and many other browsers. Scope: Common app. Source: Google Chrome Help, Chrome keyboard shortcuts. Checked 2026-12-10.</li>
+      <li><code>Ctrl+Tab</code> Moves to the next tab in Chrome and in other apps that have tabs. Scope: Common app. Source: Google Chrome Help, Chrome keyboard shortcuts. Checked 2026-12-10.</li>
+      <li><code>Win+L</code> Locks the computer. Scope: Windows. Source: Microsoft, Keyboard shortcuts in Windows. Checked 2026-12-10.</li>
+    </ul>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions</h2>
+
+    <details>
+      <summary>Is a shared key always a problem?</summary>
+      <p>No. Many games bind Q and Ctrl+Q to different actions and never complain. The page shows shared base keys so you can look at them. It cannot see how your game treats them.</p>
+      <p class="src">Source: this page's own limits. Checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Why does Win show up as reserved?</summary>
+      <p>Windows uses the Windows key to open and close the Start menu, and it uses Win with other keys for system shortcuts such as Win+L and Win+G.</p>
+      <p class="src">Source: Microsoft, Keyboard shortcuts in Windows. Checked 2026-12-10.</p>
+    </details>
+
+    <details>
+      <summary>Why isn't Ctrl+Alt+Delete something I can rebind?</summary>
+      <p>Windows shows its security screen when you press Ctrl+Alt+Delete. The page lists it as a combination that cannot be bound. Microsoft documents what the shortcut does, but not that apps cannot rebind it.</p>
+      <p class="src">Source: Microsoft, Keyboard shortcuts in Windows, checked 2026-12-10. The claim that no app can rebind it was not checked against documentation: checked null.</p>
+    </details>
+
+    <details>
+      <summary>Can I stop Windows from using a shortcut?</summary>
+      <p>Some can be changed in Windows settings. Microsoft documents a setting for the Print Screen key. For the others, read the shortcut list for your Windows version.</p>
+      <p class="src">Source: Microsoft, Keyboard shortcuts in Windows. Checked 2026-12-10.</p>
+    </details>
+
+    <details>
+      <summary>Does the page save my binds?</summary>
+      <p>No. The text stays in this page while you use it. Reloading or closing the tab clears it, and nothing is sent anywhere.</p>
+      <p class="src">Source: this page's own behavior. Checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Why is one of my keys marked as not recognized?</summary>
+      <p>The page knows common key names and the aliases in its code. Anything else is kept as you typed it and still compared, so a typo will not merge with a real key.</p>
+      <p class="src">Source: this page's own behavior. Checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Does a duplicate mean my game is broken?</summary>
+      <p>No. It means two actions share a key in the text you pasted. The game may allow that in different contexts.</p>
+      <p class="src">Source: this page's own limits. Checked: null.</p>
+    </details>
+  </section>
+
+  <section id="sources" aria-labelledby="sources-title">
+    <h2 id="sources-title">Sources</h2>
+    <ul class="clean">
+      <li>Microsoft, <a href="https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows">Keyboard shortcuts in Windows</a>, checked 2026-12-10.</li>
+      <li>Google Chrome Help, <a href="https://support.google.com/chrome/answer/157179">Chrome keyboard shortcuts</a>, checked 2026-12-10.</li>
+      <li>The Xbox Game Bar documentation could not be read, because the page needs JavaScript. Win+G is listed from the Microsoft shortcuts page above, so the Game Bar page itself is checked: null.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>Keybind Conflict Finder by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script src="reserved.js"></script>
+<script src="keybind.js"></script>
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
+</body>
+</html>
