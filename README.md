@@ -4,7 +4,7 @@
 
 **Tools for gamers, built to run on your own machine.**
 
-[Live site]([https://foursui.github.io/graphics-settings-optimizer/](https://qeotechnology.vercel.app/index.html)) · [Contact](mailto:contact.zerosui@gmail.com)
+[Live site]([https://foursui.github.io/graphics-settings-optimizer/](https://qeotechnology.vercel.app/index.html) · [Contact](mailto:contact.zerosui@gmail.com)
 
 </div>
 
