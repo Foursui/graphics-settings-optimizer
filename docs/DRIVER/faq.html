@@ -9,40 +9,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Driver Clean Install Helper FAQ</title>
   <link rel="stylesheet" href="../assets/styles.css">
-  <style>
-    :root[data-theme="light"] { color-scheme: light; }
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #0c0c11;
-      --surface: #15151c;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #f4f4f7;
-      --muted: #9b9dab;
-      --pill: #1c1c26;
-      --violet: #a78bfa;
-      --cyan: #67e8f9;
-      --emerald: #6ee7b7;
-      --amber: #fcd34d;
-      --rose: #fda4af;
-      --glow-violet: rgba(167, 139, 250, 0.25);
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 22px -14px rgba(0, 0, 0, 0.7);
-      --warn-bg: #2a2212;
-      --warn-text: #fde68a;
-      --warn-border: rgba(252, 211, 77, 0.35);
-      --warn-dot: #fcd34d;
-    }
-  </style>
-  <script>
-    (function () {
-      try {
-        var theme = localStorage.getItem("qeo-theme");
-        if (theme === "light" || theme === "dark") {
-          document.documentElement.setAttribute("data-theme", theme);
-        }
-      } catch (error) {}
-    })();
-  </script>
 </head>
 <body>
 
@@ -52,10 +18,8 @@
     <a href="index.html">Overview</a>
     <a href="download.html">Download</a>
     <a href="troubleshooting.html">Troubleshooting</a>
-    <a href="faq.html" aria-current="page">FAQ</a>
-    <a href="mailto:contact.zerosui@gmail.com">Contact</a>
+    <a href="faq.html">FAQ</a>
   </nav>
-  <button type="button" class="btn" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
 </header>
 
 <main>
@@ -109,48 +73,6 @@
   document.querySelectorAll("[data-year]").forEach(function (el) {
     el.textContent = new Date().getFullYear();
   });
-
-  (function () {
-    var root = document.documentElement;
-    var toggle = document.getElementById("theme-toggle");
-    var media = window.matchMedia("(prefers-color-scheme: dark)");
-
-    function activeTheme() {
-      var saved = root.getAttribute("data-theme");
-      if (saved === "light" || saved === "dark") return saved;
-      return media.matches ? "dark" : "light";
-    }
-
-    function syncThemeToggle() {
-      if (!toggle) return;
-      var dark = activeTheme() === "dark";
-      var label = dark ? "Switch to light theme" : "Switch to dark theme";
-      toggle.textContent = dark ? "Light" : "Dark";
-      toggle.setAttribute("aria-label", label);
-      toggle.setAttribute("aria-pressed", String(dark));
-      toggle.title = label;
-    }
-
-    if (toggle) {
-      toggle.addEventListener("click", function () {
-        var next = activeTheme() === "dark" ? "light" : "dark";
-        root.setAttribute("data-theme", next);
-        try {
-          localStorage.setItem("qeo-theme", next);
-        } catch (error) {}
-        syncThemeToggle();
-      });
-    }
-
-    if (media.addEventListener) {
-      media.addEventListener("change", function () {
-        var saved = root.getAttribute("data-theme");
-        if (saved !== "light" && saved !== "dark") syncThemeToggle();
-      });
-    }
-
-    syncThemeToggle();
-  })();
 </script>
 </body>
 </html>
