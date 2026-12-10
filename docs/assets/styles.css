@@ -466,14 +466,15 @@ footer a:hover { color: var(--violet); }
 /* ================= CHANGELOG LAYOUT ================= */
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 2.5rem;
-  max-width: 1280px;
-  margin: 0 auto;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 3rem;
+  max-width: 1440px;
+  margin: 0 0 0 auto;
   padding: 0 2rem;
   align-items: start;
 }
 .split > main {
+  min-width: 0;
   max-width: none;
   padding: 0;
 }
@@ -484,10 +485,11 @@ footer a:hover { color: var(--violet); }
   position: sticky;
   top: 6rem;
   margin-top: 5.5rem;
+  margin-left: 1rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 1.5rem;
+  padding: 1.9rem;
   box-shadow: var(--shadow);
   font-size: 0.92rem;
   contain: layout paint;
@@ -525,7 +527,7 @@ footer a:hover { color: var(--violet); }
 
 @media (max-width: 960px) {
   .split { grid-template-columns: minmax(0, 1fr); }
-  .changelog { position: static; margin-top: 0; }
+  .changelog { position: static; margin-top: 0; margin-left: 0; }
 }
 
 /* ================= MOBILE ================= */
@@ -563,3 +565,52 @@ footer a:hover { color: var(--violet); }
 }
 .warning.notice ul.clean { margin: 0.4rem 0 0.6rem; }
 .warning.notice ul.clean li { margin-bottom: 0.25rem; }
+
+/* ================= TOOL BADGE ================= */
+.badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem 0.2rem 0.25rem;
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.badge .bang {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--warn-dot);
+  color: #000;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* ================= DOWNLOAD BUTTON ================= */
+.btn.primary.download-glow {
+  background-image: linear-gradient(90deg, var(--violet), var(--cyan), var(--emerald), var(--amber), var(--rose), var(--violet));
+  background-size: 300% 100%;
+  animation: download-glow-slide 6s linear infinite;
+  color: var(--text);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+@keyframes download-glow-slide {
+  from { background-position: 0% 50%; }
+  to { background-position: 150% 50%; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn.primary.download-glow { color: var(--bg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.primary.download-glow { animation: none; background-position: 0% 50%; }
+}

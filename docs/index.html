@@ -19,7 +19,7 @@
     <a href="gso/index.html">GSO</a>
     <a href="GSG/index.html">GSG</a>
     <a href="FOV/index.html">FOV</a>
-    <a href="COLOR/index.html">Color</a>
+    <a href="sensitivity/index.html">Sensitivity</a>
     <a href="mailto:contact.zerosui@gmail.com">Contact</a>
   </nav>
 </header>
@@ -38,16 +38,18 @@
     <style>
       #tools .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       #tools a.card { display: block; text-decoration: none; color: inherit; }
-      @media (max-width: 900px) {
+      @media (max-width: 960px) {
         #tools .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #tools .card.more { grid-column: 1 / -1; }
       }
-      @media (max-width: 640px) {
+      @media (max-width: 639.98px) {
         #tools .grid { grid-template-columns: minmax(0, 1fr); }
       }
     </style>
     <div class="grid">
-      <a href="gso/index.html" class="card">
+      <a href="gso/index.html" class="card" style="--c: var(--violet)">
         <h3>GSO</h3>
+        <span class="badge" role="img" aria-label="Update: GSO version 1.0.0 released"><span class="bang" aria-hidden="true">!</span>Update</span>
         <p>Graphics Settings Optimizer. Reads your PC, finds your installed games, and suggests four settings presets. Available now in development.</p>
       </a>
       <a href="GSG/index.html" class="card" style="--c: var(--cyan)">
@@ -82,7 +84,15 @@
         <h3>Keybind Conflict Finder</h3>
         <p>Finds keys bound to more than one action in a keybind list you paste in. It runs entirely in your browser and changes nothing.</p>
       </a>
-      <div class="card" style="grid-column: 1 / -1">
+      <a href="CAP/index.html" class="card" style="--c: var(--violet)">
+        <h3>Frame Cap Calculator</h3>
+        <p>Suggests a frame cap that keeps you inside your display's VRR range, and shows the reasoning behind the number.</p>
+      </a>
+      <a href="sensitivity/index.html" class="card" style="--c: var(--emerald)">
+        <h3>Mouse Sensitivity Converter</h3>
+        <p>Converts hipfire sensitivity between games and shows eDPI and cm/360 for each one. The numbers come from each game's published formula, not from your mouse.</p>
+      </a>
+      <div class="card more">
         <h3>More coming</h3>
         <p>Qeo is just getting started. New tools for gamers will be announced here as they are ready.</p>
       </div>

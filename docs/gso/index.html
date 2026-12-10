@@ -20,6 +20,7 @@
     <a href="download.html">Download</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
+    <a href="../sensitivity/index.html">Sensitivity</a>
   </nav>
 </header>
 
@@ -29,7 +30,7 @@
     <h1>GSO</h1>
     <p class="lead">Graphics Settings Optimizer. Know which settings to use, for the PC you actually have.</p>
     <div class="buttons">
-      <a href="download.html" class="btn primary">Download for Windows</a>
+      <a href="download.html" class="btn primary download-glow">Download for Windows</a>
       <a href="faq.html" class="btn ghost">Read the FAQ &rarr;</a>
     </div>
   </section>
@@ -74,34 +75,42 @@
     <button type="button" class="changelog-close" aria-label="Close changelog"
       onclick="this.closest('.split').classList.add('no-aside')">&times;</button>
   </div>
-  <p class="changelog-version">Version 0.2.0</p>
+  <p class="changelog-version">Version 1.0.0</p>
 
   <h4>New</h4>
   <ul class="clean">
-    <li>Detection for Ubisoft Connect, EA App/Origin, Battle.net, Rockstar, and Xbox/Microsoft Store, plus every Steam library</li>
-    <li>Expanded hardware detection: CPU, GPU (including laptops with an integrated and a dedicated GPU), RAM, storage, displays, power plan, and Game Mode</li>
-    <li>Add games by drag-and-drop or file picker, labelled "added by you"</li>
-    <li>Search filters for launcher, engine, and installed games</li>
-    <li>Each setting shows a verified tick, and each card explains what limits its FPS</li>
-    <li>Animations respect Windows' reduced-motion setting</li>
+    <li>Settings are verified against the in-game menus, and each setting shows what was checked</li>
+    <li>FPS estimates show as a range, with a confidence label on each card</li>
+    <li>&ldquo;Calibrate to my PC&rdquo; for a single game, using one FPS measurement you take yourself</li>
+    <li>More launchers detected: Ubisoft Connect, EA App and Origin, Battle.net, Rockstar, and Xbox/Microsoft Store</li>
+    <li>&ldquo;Point to settings file&rdquo; for games that show &ldquo;no settings file&rdquo;</li>
+    <li>A &ldquo;Found but unreadable&rdquo; list that explains why a game may not have been read</li>
+    <li>Copy diagnostics for bug reports</li>
+    <li>A Known issues file in the download</li>
+    <li>A high-contrast theme that follows Windows</li>
+    <li>An About dialog with the file's SHA-256</li>
+    <li>A compact layout option</li>
   </ul>
 
   <h4>Changed</h4>
   <ul class="clean">
-    <li>92 settings across 9 games are verified against in-game menus, with source tooltips</li>
-    <li>AI assist is marked "Coming soon" and makes no network requests yet</li>
+    <li>FPS estimates now show a range, not one number</li>
+    <li>Scanning is more reliable, and it falls back to registry reads when Windows queries fail</li>
+    <li>Each card shows when it was last scanned, with a re-scan button</li>
+    <li>Layout and spacing are tidier</li>
   </ul>
 
   <h4>Fixed</h4>
   <ul class="clean">
-    <li>Custom-named games could show the wrong detected game</li>
-    <li>Manually added games could disappear after restarting</li>
-    <li>Preset cards could overlap or stay hidden after a rebuild</li>
+    <li>Settings that did not match the in-game menu were removed or corrected</li>
+    <li>Settings that could not be verified are no longer shown</li>
+    <li>Earlier bugs with custom-named games and manually added games are resolved</li>
   </ul>
 
   <h4>Removed</h4>
   <ul class="clean">
-    <li>42 unverified settings were taken out, so some presets have fewer options</li>
+    <li>The AI assist</li>
+    <li>Settings that could not be verified in the game menu</li>
   </ul>
 </aside>
 </div>

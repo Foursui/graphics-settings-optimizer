@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="https://foursui.github.io/graphics-settings-optimizer/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frame Cap Calculator by Qeo</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("qeo-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (error) {}
+  </script>
+  <style>
+    .header-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem 1.6rem; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+    .theme-toggle { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+    #calculator, #vrr, #vsync, #stacked, #range, #cant, #faq { scroll-margin-top: 6rem; }
+
+    .src { margin: 0.7rem 0 0; font-size: 0.85rem; color: var(--muted); max-width: 46rem; }
+
+    .calc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 1.85rem;
+      margin: 2rem 0;
+      contain: layout paint;
+    }
+
+    .calc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.4rem; }
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .field label { font-size: 0.95rem; font-weight: 600; }
+    .field input, .field select {
+      width: 100%;
+      font: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+    .field input:disabled { color: var(--muted); }
+    .field .hint { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+    .calc-error { margin: 1.2rem 0 0; color: var(--text); border-left: 3px solid var(--rose); padding-left: 0.65rem; font-weight: 600; }
+    .calc-error[hidden] { display: none; }
+
+    .calc-out {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+      margin-top: 1.6rem;
+      padding-top: 1.6rem;
+      border-top: 1px solid var(--border);
+    }
+    .calc-out[hidden] { display: none; }
+    .calc-kicker { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+    .cap-value { margin: 0.4rem 0 0; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.1; }
+    .calc-detail { margin: 0.7rem 0 0; color: var(--muted); }
+    .calc-formula { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; }
+    .calc-formula p { margin: 0; }
+    .calc-formula-title { font-weight: 600; font-size: 0.95rem; }
+    .calc-formula-line { margin-top: 0.5rem !important; font-size: 0.95rem; color: var(--muted); }
+    .calc-formula-line strong { color: var(--text); }
+
+    @media (max-width: 1040px) {
+      #calculator, #vrr, #vsync, #stacked, #range, #cant, #faq { scroll-margin-top: 7.5rem; }
+    }
+    @media (max-width: 820px) {
+      .calc-grid, .calc-out { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .header-links, nav { justify-content: center; }
+      .header-links { gap: 0.5rem 0.9rem; }
+      #calculator, #vrr, #vsync, #stacked, #range, #cant, #faq { scroll-margin-top: 14.5rem; }
+      .calc { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="logo">Qeo</a>
+  <div class="header-links">
+    <nav>
+      <a href="../AUDIO/index.html">Audio</a>
+      <a href="../POLLING/index.html">Polling</a>
+      <a href="../COLOR/index.html">Calibration</a>
+      <a href="../sensitivity/index.html">Sensitivity</a>
+    </nav>
+    <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Frame Cap Calculator</h1>
+    <p class="lead">Type your refresh rate, your display's VRR range, and a margin. You get one frame cap to start from, with the arithmetic beside it.</p>
+    <div class="buttons">
+      <a href="#calculator" class="btn primary">Open the calculator</a>
+      <a href="#cant" class="btn ghost">What it can't tell you &rarr;</a>
+    </div>
+  </section>
+
+  <section id="calculator" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">The calculator</h2>
+    <p>Enter what you know. If you leave the VRR range blank, the page asks for it instead of guessing one.</p>
+
+    <div class="calc">
+      <div class="calc-grid">
+        <div class="field">
+          <label for="refresh">Monitor refresh rate (Hz)</label>
+          <input id="refresh" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 144">
+          <p class="hint">24 to 1000.</p>
+        </div>
+
+        <div class="field">
+          <label for="mode">Sync mode</label>
+          <select id="mode">
+            <option value="vrr" selected>VRR (G-Sync, FreeSync, Adaptive-Sync)</option>
+            <option value="vsync">V-Sync only</option>
+          </select>
+          <p class="hint">VRR needs the range below. V-Sync only uses the refresh rate.</p>
+        </div>
+
+        <div class="field">
+          <label for="vrr-min">VRR minimum (Hz)</label>
+          <input id="vrr-min" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 48">
+          <p class="hint">1 to 1000, below the maximum.</p>
+        </div>
+
+        <div class="field">
+          <label for="vrr-max">VRR maximum (Hz)</label>
+          <input id="vrr-max" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 144">
+          <p class="hint">1 to 1000, no higher than the refresh rate.</p>
+        </div>
+
+        <div class="field">
+          <label for="expected">Expected average frame rate (FPS)</label>
+          <input id="expected" type="text" inputmode="decimal" autocomplete="off" placeholder="optional">
+          <p class="hint">Used only for the note under the result.</p>
+        </div>
+
+        <div class="field">
+          <label for="margin">Cap margin (Hz)</label>
+          <input id="margin" type="text" inputmode="decimal" autocomplete="off" value="3">
+          <p class="hint">0 to 20. 3 is a starting point, not a vendor rule.</p>
+        </div>
+      </div>
+
+      <p class="calc-error" id="calc-error" role="alert" hidden></p>
+
+      <div class="calc-out" id="calc-result" hidden>
+        <div>
+          <p class="calc-kicker">Suggested cap</p>
+          <p class="cap-value"><span id="cap-value"></span> FPS</p>
+          <p class="calc-detail" id="frame-time"></p>
+          <p class="calc-detail" id="cap-warning"></p>
+        </div>
+        <div class="calc-formula">
+          <p class="calc-formula-title">The formula</p>
+          <p class="calc-formula-line">VRR: <strong>cap = min(VRR max, refresh rate) &minus; margin</strong></p>
+          <p class="calc-formula-line">V-Sync only: <strong>cap = refresh rate &minus; 1, rounded down</strong></p>
+          <p class="calc-formula-line" id="formula-line"></p>
+        </div>
+      </div>
+
+      <noscript>
+        <p class="muted">The live result needs JavaScript. The formula above and the examples below are all you need to work it out by hand.</p>
+      </noscript>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Worked examples</h3>
+        <ul class="clean">
+          <li>144 Hz, VRR 48 to 144, margin 3: 141 FPS</li>
+          <li>240 Hz, VRR 30 to 240, margin 3: 237 FPS</li>
+          <li>165 Hz, VRR 48 to 165, margin 3: 162 FPS</li>
+          <li>144 Hz, V-Sync only: 143 FPS</li>
+          <li>360 Hz, VRR 60 to 360, margin 0: 360 FPS</li>
+          <li>144 Hz, VRR range blank: the page asks for the range</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What the margin is</h3>
+        <p>The margin is the gap between the top of the range and the cap. It keeps the frame rate from sitting on the edge.</p>
+        <p>3 Hz is a starting point to test. No vendor page read for this tool gives a number.</p>
+      </div>
+    </div>
+    <p class="src">The cap and the frame time are arithmetic, checked 2026-12-10. A margin recommended by any vendor: checked: null.</p>
+  </section>
+
+  <section id="vrr" aria-labelledby="vrr-title">
+    <h2 id="vrr-title">Why a cap helps with VRR</h2>
+    <p>A VRR display changes its refresh rate to follow the game, but only inside its own range. Wikipedia's variable refresh rate page calls that the VRR range and gives 30 Hz through 144 Hz as an example.</p>
+    <p>NVIDIA's latency guide puts the same thing from the other side: with a variable refresh display you get "no tearing (if your FPS is below your refresh rate), and no VSYNC latency."</p>
+    <p>That is the case a cap protects. Keep the frame rate under the top of the range and the display can keep following it. The cap this page suggests sits a margin below that top.</p>
+    <p>What a display does once the frame rate passes the top of the range is not something this page checked. Displays and drivers differ, so read the range from the display itself.</p>
+    <p class="src">Source: Wikipedia, Variable refresh rate, checked 2026-12-10; NVIDIA, "How To Reduce Lag - A Guide To Better System Latency", checked 2026-12-10. Behaviour above the top of the range: checked: null.</p>
+  </section>
+
+  <section id="vsync" aria-labelledby="vsync-title">
+    <h2 id="vsync-title">Why a cap helps with V-Sync</h2>
+    <p>V-Sync makes the game wait for the display. Wikipedia's frame rate page says V-Sync "caps the frame rate to the display's refresh rate, increases input lag, and introduces judder."</p>
+    <p>NVIDIA describes that wait as back pressure: "VSYNC causes back pressure from the display that reverberates through the entire system."</p>
+    <p>NVIDIA also says that on a G-Sync display, keeping V-Sync on next to Reflex or Ultra Low Latency Mode "will automatically cap the framerate below the refresh rate, preventing VSYNC backpressure."</p>
+    <p>So the V-Sync number here is one hertz under the refresh rate, rounded down. Treat it as a starting point to test in the game.</p>
+    <p class="src">Source: Wikipedia, Frame rate, checked 2026-12-10; Wikipedia, Screen tearing, checked 2026-12-10; NVIDIA latency guide, checked 2026-12-10. Whether 1 Hz is enough on your setup: checked: null.</p>
+  </section>
+
+  <section id="stacked" aria-labelledby="stacked-title">
+    <h2 id="stacked-title">Stacked limiters</h2>
+    <p>Three things can hold the frame rate down at once: the limiter inside the game, the limiter in the GPU driver, and the cap you set here. The lowest one wins.</p>
+    <p>Two limiters running together is where people get surprised. NVIDIA notes that its capped method "will result in slightly higher latency than just letting your FPS run uncapped with NVIDIA Reflex enabled."</p>
+    <p>Open the game's settings, the driver's settings, and any tool you use, and read what each one is set to. If two of them are on, turn one off and test again.</p>
+    <p class="src">Source: NVIDIA latency guide, checked 2026-12-10. That two limiters cause stutter on a given setup: checked: null.</p>
+  </section>
+
+  <section id="range" aria-labelledby="range-title">
+    <h2 id="range-title">VRR range and margin</h2>
+    <p>The range comes from the display. Wikipedia's AMD FreeSync page says the supported range "is based on the capabilities reported by the display." The number on the box is a start. The display's own menu is better.</p>
+    <p>On FreeSync Premium displays, frames are shown more than once when the game drops below the bottom of the range, so the bottom is not a hard floor on what you see.</p>
+    <p>The margin is the gap you leave under the top. A frame rate sitting exactly on the top of the range has no room, and the range can change with the display mode. A small margin keeps the frame rate inside it.</p>
+    <p>3 Hz is the default here because it is easy to test. If the cap still feels wrong, move the margin by one or two hertz and compare.</p>
+    <p class="src">Source: Wikipedia, AMD FreeSync, checked 2026-12-10. A margin recommended by any vendor, and whether HDR changes the range: checked: null.</p>
+  </section>
+
+  <section id="cant" aria-labelledby="cant-title">
+    <h2 id="cant-title">What the calculator can't tell you</h2>
+    <ul class="clean">
+      <li>Your display's real VRR range, or whether HDR changes it.</li>
+      <li>What the game's own limiter and the driver's limiter are set to.</li>
+      <li>Frame pacing inside the game, which is where stutter usually starts.</li>
+      <li>Input lag numbers. This page measures nothing.</li>
+      <li>Whether a cap is right for a given game. Test it in the game.</li>
+    </ul>
+    <p>It also cannot tell you what your display does above the top of its range.</p>
+    <p class="src">These are limits of the page, not claims about your hardware: checked 2026-12-10.</p>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions</h2>
+
+    <details>
+      <summary>Why cap below the max refresh rate?</summary>
+      <p>Because the display can only follow the frame rate inside its range. A cap a few hertz under the top keeps the game in that window instead of pushing past it.</p>
+      <p class="src">Source: Wikipedia, Variable refresh rate, checked 2026-12-10; NVIDIA latency guide, checked 2026-12-10. What your display does above the top of the range: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Does a frame cap add input lag?</summary>
+      <p>It can. A capped frame can wait for the next slot instead of going out as soon as it is ready. NVIDIA says its capped method has "slightly higher latency than just letting your FPS run uncapped with NVIDIA Reflex enabled."</p>
+      <p class="src">Source: NVIDIA latency guide, checked 2026-12-10. How much latency a cap costs on your setup: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Why does my VRR range say 48 to 144 but the cap still feels off?</summary>
+      <p>The range shown in one menu is not always the range the display uses in every mode. Read the range from the display's own menu, then try a larger margin and compare.</p>
+      <p class="src">No source checked for this: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Where do I find my VRR range?</summary>
+      <p>In the display's on-screen menu, or in the vendor's tool. Wikipedia notes that the supported range is the one the display reports.</p>
+      <p class="src">Source: Wikipedia, AMD FreeSync, checked 2026-12-10. The exact menu name on your display: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Should I use the game's limiter or the driver's?</summary>
+      <p>Either can work. The lowest cap in the chain is the one that limits the game, so pick one and turn the other off.</p>
+      <p class="src">The lowest cap wins: arithmetic on the chain, checked 2026-12-10. Which limiter has less latency on your setup: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Does the page read my monitor?</summary>
+      <p>No. Nothing is read, nothing is sent, and the only thing saved is your theme choice.</p>
+      <p class="src">Source: this page's own code, checked 2026-12-10.</p>
+    </details>
+
+    <details>
+      <summary>Why is the frame time called an estimate?</summary>
+      <p>Because it is 1000 divided by the cap and nothing more. Real frame times move around from frame to frame.</p>
+      <p class="src">Source: arithmetic, checked 2026-12-10. Real frame times in a game: checked: null.</p>
+    </details>
+
+    <details>
+      <summary>Where these notes come from</summary>
+      <p class="muted">Sources were read on 10 December 2026. Anything marked checked: null has not been verified.</p>
+      <ul class="clean">
+        <li><strong>Variable refresh rate:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/Variable_refresh_rate">Variable refresh rate</a>. Checked 2026-12-10.</li>
+        <li><strong>Frame rate and V-Sync:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/Frame_rate">Frame rate</a> and <a href="https://en.wikipedia.org/wiki/Screen_tearing">Screen tearing</a>. Checked 2026-12-10.</li>
+        <li><strong>FreeSync range and frame repetition:</strong> Wikipedia, <a href="https://en.wikipedia.org/wiki/AMD_FreeSync">AMD FreeSync</a>. Checked 2026-12-10.</li>
+        <li><strong>Back pressure, capping below the refresh rate, and latency:</strong> NVIDIA, <a href="https://www.nvidia.com/en-us/geforce/guides/gfecnt/202010/system-latency-optimization-guide/">How To Reduce Lag - A Guide To Better System Latency</a>. Checked 2026-12-10.</li>
+        <li><strong>G-Sync overview:</strong> NVIDIA, <a href="https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/nvdsp/Variable_Refresh_Rate.htm">NVIDIA G-SYNC help</a>. Checked 2026-12-10.</li>
+        <li><strong>VESA Adaptive-Sync:</strong> VESA, <a href="https://vesa.org/featured-articles/vesa-adds-adaptive-sync-to-popular-displayport-video-standard/">Adaptive-Sync added to DisplayPort</a>. Checked 2026-12-10.</li>
+        <li><strong>AMD's own FreeSync pages:</strong> amd.com could not be read from this machine. Checked: null.</li>
+        <li><strong>A margin recommended by a vendor:</strong> no vendor page read states one. Checked: null.</li>
+        <li><strong>What a display does above the top of its VRR range:</strong> no source read states it. Checked: null.</li>
+        <li><strong>Whether HDR changes the VRR range:</strong> no source read states it. Checked: null.</li>
+        <li><strong>The cap, the frame time, and the lowest limiter winning:</strong> arithmetic, verified in this page. Checked 2026-12-10.</li>
+      </ul>
+    </details>
+  </section>
+
+  <div class="warning notice">
+    <span class="bang">!</span>
+    <div>
+      <p><strong>Nothing here reads your hardware.</strong> The page does not read the display, the GPU driver, or the game. Every value is typed in by hand.</p>
+      <ul class="clean">
+        <li>The cap is a starting point from the math. It is not a tested result for any game.</li>
+        <li>Frame caps stack. The game's own limiter, the driver's limiter, and this cap can all be on at once, so check each one.</li>
+        <li>VRR behaves differently on different displays, GPUs, and drivers, and with HDR on. Read the VRR range from the display's own menu or the vendor's tool.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
+  <p>Frame Cap Calculator by Qeo &middot; <span data-year></span></p>
+</footer>
+
+<script src="cap.js"></script>
+<script>
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
+</body>
+</html>

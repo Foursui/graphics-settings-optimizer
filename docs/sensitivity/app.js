@@ -1,16 +1,24 @@
 "use strict";
 
-const games = window.QEO_GAMES || [];
+/*
+Hand-checked conversions. cm/360 = 2.54 * 360 / (DPI * sensitivity * yaw).
+Target sensitivity = source sensitivity * source yaw / target yaw. eDPI = DPI * sensitivity.
+
+1. DPI 800, sensitivity 1.000, yaw 0.022: eDPI 800, cm/360 = 914.4 / 17.6 = 51.95 -> 52.0 cm
+2. DPI 1600, sensitivity 1.000, yaw 0.022: eDPI 1600, cm/360 = 914.4 / 35.2 = 25.98 -> 26.0 cm
+3. DPI 400, sensitivity 2.500, yaw 0.022: eDPI 1000, cm/360 = 914.4 / 22 = 41.56 -> 41.6 cm
+4. DPI 800, sensitivity 3.000, yaw 0.022: eDPI 2400, cm/360 = 914.4 / 52.8 = 17.32 -> 17.3 cm
+5. DPI 1200, sensitivity 0.750, yaw 0.022: eDPI 900, cm/360 = 914.4 / 19.8 = 46.18 -> 46.2 cm
+6. Conversion check, DPI 800, source sensitivity 1.000 at yaw 0.022, target yaw 0.07:
+   target sensitivity = 1 * 0.022 / 0.07 = 0.3143 -> 0.314, eDPI = 800 * 0.3143 = 251.4 -> 251,
+   cm/360 = 914.4 / (251.43 * 0.07) = 914.4 / 17.6 = 51.95 -> 52.0 cm, unchanged as it should be
+*/
+
+const games = (window.QEO_GAMES || []).filter((game) => game.checked && Number.isFinite(game.yaw) && game.yaw > 0);
 const gameById = new Map(games.map((game) => [game.id, game]));
 const defaultSource = games[0];
-const preferredTargets = ["valorant", "apex", "fortnite", "overwatch", "rainbow-six", "call-of-duty", "team-fortress-2", "quake-live"];
 const defaultTargetIds = games
   .filter((game) => game.id !== defaultSource?.id)
-  .sort((a, b) => {
-    const aIndex = preferredTargets.indexOf(a.id);
-    const bIndex = preferredTargets.indexOf(b.id);
-    return (aIndex === -1 ? preferredTargets.length : aIndex) - (bIndex === -1 ? preferredTargets.length : bIndex);
-  })
   .slice(0, 3)
   .map((game) => game.id);
 
@@ -18,9 +26,6 @@ const form = document.getElementById("converter-form");
 const sourceSelect = document.getElementById("source-game");
 const dpiInput = document.getElementById("dpi");
 const sensitivityInput = document.getElementById("sensitivity");
-const fovField = document.getElementById("fov-field");
-const fovInput = document.getElementById("fov");
-const fovHint = document.getElementById("fov-hint");
 const targetContainer = document.getElementById("target-games");
 const formError = document.getElementById("form-error");
 const resultState = document.getElementById("result-state");
@@ -33,7 +38,6 @@ const copyStatus = document.getElementById("copy-status");
 const sourceList = document.getElementById("source-list");
 const themeToggle = document.getElementById("theme-toggle");
 const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
-const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const targetInputs = new Map();
 const resultCards = new Map();
@@ -50,36 +54,28 @@ function getSelectedTargets() {
   return games.filter((game) => targetInputs.get(game.id)?.checked && !targetInputs.get(game.id)?.disabled);
 }
 
-function readPositiveNumber(input) {
+function readDpi(input) {
   const raw = input.value.trim();
-  if (!raw) return null;
+  if (!raw) return { error: "Enter your mouse DPI." };
+  if (!/^\d+$/.test(raw)) return { error: "Mouse DPI must be a whole number between 1 and 100000." };
   const value = Number(raw);
-  return Number.isFinite(value) && value > 0 ? value : null;
+  if (value < 1 || value > 100000) return { error: "Mouse DPI must be a whole number between 1 and 100000." };
+  return { value };
 }
 
-function yawAtFov(game, fov) {
-  if (game.fov.scale !== "horizontal-tangent") return game.yaw;
-  const radians = (degrees) => degrees * Math.PI / 180;
-  return game.yaw * Math.tan(radians(fov / 2)) / Math.tan(radians(game.fov.reference / 2));
+function readSensitivity(input) {
+  const raw = input.value.trim();
+  if (!raw) return { error: "Enter your in-game sensitivity." };
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value <= 0) return { error: "Sensitivity must be a number greater than 0." };
+  if (value < 0.001 || value > 1000) return { error: "Sensitivity must be between 0.001 and 1000." };
+  return { value };
 }
 
 function formatNumber(value, kind) {
   if (!Number.isFinite(value)) return "—";
-  const absolute = Math.abs(value);
-  const fractionDigits = kind === "sensitivity"
-    ? absolute >= 100 ? 2 : absolute >= 1 ? 3 : 4
-    : kind === "edpi"
-      ? absolute >= 1000 ? 1 : 2
-      : 2;
-
-  if (absolute > 0 && absolute < 10 ** -fractionDigits) {
-    return value.toExponential(2).replace("e-", "e−");
-  }
-
-  return value.toLocaleString("en-US", {
-    maximumFractionDigits: fractionDigits,
-    minimumFractionDigits: kind === "cm" ? 1 : 0
-  });
+  const digits = kind === "sensitivity" ? 3 : kind === "cm" ? 1 : 0;
+  return value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 function formatDate(date) {
@@ -128,17 +124,7 @@ function buildControls() {
   buildSourceList();
 }
 
-function configureSource(game, requestedFov) {
-  const usesFov = game.fov.scale !== "none";
-  fovField.hidden = !usesFov;
-  fovInput.disabled = !usesFov;
-  fovInput.min = String(game.fov.min ?? 1);
-  fovInput.max = String(game.fov.max ?? 179);
-  fovInput.value = requestedFov ?? String(game.fov.default);
-  fovHint.textContent = usesFov
-    ? `${game.name} changes its rotation scale with horizontal FOV.`
-    : "This game does not scale its hipfire sensitivity with FOV.";
-
+function configureSource(game) {
   targetInputs.forEach((input, id) => {
     const isSource = id === game.id;
     input.disabled = isSource;
@@ -148,7 +134,6 @@ function configureSource(game, requestedFov) {
 
 function buildResultCards() {
   games.forEach((game) => {
-    const isSource = game.id === defaultSource.id;
     const card = document.createElement("article");
     card.className = "card result-card";
     card.hidden = true;
@@ -156,7 +141,6 @@ function buildResultCards() {
 
     const kicker = document.createElement("p");
     kicker.className = "result-kicker";
-    kicker.textContent = isSource ? "Source" : "Target";
 
     const heading = document.createElement("h3");
     heading.textContent = game.name;
@@ -166,7 +150,6 @@ function buildResultCards() {
 
     const valueLabel = document.createElement("p");
     valueLabel.className = "sensitivity-label";
-    valueLabel.textContent = isSource ? "In-game sensitivity" : "Equivalent sensitivity";
 
     const metrics = document.createElement("dl");
     metrics.className = "metrics";
@@ -180,10 +163,7 @@ function buildResultCards() {
 
     const context = document.createElement("p");
     context.className = "result-context";
-
-    const rangeNote = document.createElement("p");
-    rangeNote.className = "range-note";
-    rangeNote.hidden = true;
+    context.textContent = `Yaw ${game.yaw}`;
 
     const sourceLink = document.createElement("a");
     sourceLink.className = "result-source";
@@ -191,20 +171,11 @@ function buildResultCards() {
     sourceLink.target = "_blank";
     sourceLink.rel = "noopener noreferrer";
     sourceLink.textContent = "Factor source";
-    sourceLink.title = `Verified ${formatDate(game.verified)}`;
+    sourceLink.title = `Checked ${formatDate(game.checked)}`;
 
-    card.append(kicker, heading, value, valueLabel, metrics, context, rangeNote, sourceLink);
+    card.append(kicker, heading, value, valueLabel, metrics, context, sourceLink);
     resultsGrid.append(card);
-    resultCards.set(game.id, {
-      card,
-      kicker,
-      value,
-      valueLabel,
-      edpiValue,
-      cmValue,
-      context,
-      rangeNote
-    });
+    resultCards.set(game.id, { card, kicker, value, valueLabel, edpiValue, cmValue });
   });
 }
 
@@ -216,26 +187,9 @@ function buildSourceList() {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = game.name;
-    item.append(link, document.createTextNode(` — checked ${formatDate(game.verified)}`));
+    item.append(link, document.createTextNode(` — ${game.formula}, checked ${formatDate(game.checked)}`));
     sourceList.append(item);
   });
-}
-
-function setRangeNote(element, game, sensitivity) {
-  const range = game.sensitivity;
-  if (!range) {
-    element.hidden = true;
-    return;
-  }
-  if (sensitivity < range.min) {
-    element.textContent = `Below the game's ${formatNumber(range.min, "sensitivity")} minimum; an exact match is not available.`;
-    element.hidden = false;
-  } else if (sensitivity > range.max) {
-    element.textContent = `Above the game's ${formatNumber(range.max, "sensitivity")} maximum; an exact match is not available.`;
-    element.hidden = false;
-  } else {
-    element.hidden = true;
-  }
 }
 
 function showError(message, invalidFields = []) {
@@ -243,7 +197,6 @@ function showError(message, invalidFields = []) {
   formError.hidden = false;
   dpiInput.setAttribute("aria-invalid", String(invalidFields.includes("dpi")));
   sensitivityInput.setAttribute("aria-invalid", String(invalidFields.includes("sensitivity")));
-  fovInput.setAttribute("aria-invalid", String(invalidFields.includes("fov")));
   targetContainer.setAttribute("aria-invalid", String(invalidFields.includes("targets")));
   resultState.hidden = false;
   resultsRegion.hidden = true;
@@ -259,37 +212,36 @@ function updateCalculator() {
   if (!games.length) return;
 
   const source = getGame(sourceSelect.value) || defaultSource;
-  const dpi = readPositiveNumber(dpiInput);
-  const sensitivity = readPositiveNumber(sensitivityInput);
+  const dpi = readDpi(dpiInput);
+  const sensitivity = readSensitivity(sensitivityInput);
   const targets = getSelectedTargets();
-  const usesFov = source.fov.scale !== "none";
-  const fov = usesFov ? Number(fovInput.value) : source.fov.default;
+  const messages = [];
   const invalidFields = [];
 
-  if (dpi === null) invalidFields.push("dpi");
-  if (sensitivity === null) invalidFields.push("sensitivity");
-  if (usesFov && (!Number.isFinite(fov) || fov < (source.fov.min ?? 1) || fov > (source.fov.max ?? 179))) {
-    invalidFields.push("fov");
+  if (dpi.error) {
+    messages.push(dpi.error);
+    invalidFields.push("dpi");
   }
-  if (!targets.length) invalidFields.push("targets");
+  if (sensitivity.error) {
+    messages.push(sensitivity.error);
+    invalidFields.push("sensitivity");
+  }
+  if (!targets.length) {
+    messages.push("Choose at least one target game.");
+    invalidFields.push("targets");
+  }
 
-  if (invalidFields.length) {
-    const messages = [];
-    if (invalidFields.includes("dpi")) messages.push("Mouse DPI must be a number greater than 0.");
-    if (invalidFields.includes("sensitivity")) messages.push("Sensitivity must be a number greater than 0.");
-    if (invalidFields.includes("fov")) messages.push(`Horizontal FOV must be between ${source.fov.min ?? 1}° and ${source.fov.max ?? 179}°.`);
-    if (invalidFields.includes("targets")) messages.push("Choose at least one target game.");
+  if (messages.length) {
     showError([pendingHashNotice, ...messages].filter(Boolean).join(" "), invalidFields);
     pendingHashNotice = "";
     clearInvalidHash();
     return;
   }
 
-  const sourceYaw = yawAtFov(source, usesFov ? fov : source.fov.default);
-  const sourceEdpi = dpi * sensitivity;
-  const sourceCm360 = 2.54 * 360 / (sourceEdpi * sourceYaw);
+  const sourceEdpi = dpi.value * sensitivity.value;
+  const sourceCm360 = 2.54 * 360 / (sourceEdpi * source.yaw);
 
-  if (![sourceYaw, sourceEdpi, sourceCm360].every((value) => Number.isFinite(value) && value > 0)) {
+  if (![sourceEdpi, sourceCm360].every((value) => Number.isFinite(value) && value > 0)) {
     showError("Those values are too large to calculate safely. Enter smaller DPI or sensitivity values.", ["dpi", "sensitivity"]);
     clearInvalidHash();
     return;
@@ -303,15 +255,9 @@ function updateCalculator() {
     card.hidden = true;
   });
 
-  resultsGrid.prepend(sourceCard.card);
-  sourceCard.card.hidden = false;
-  sourceCard.value.textContent = formatNumber(sensitivity, "sensitivity");
+  sourceCard.value.textContent = formatNumber(sensitivity.value, "sensitivity");
   sourceCard.edpiValue.textContent = formatNumber(sourceEdpi, "edpi");
   sourceCard.cmValue.textContent = formatNumber(sourceCm360, "cm");
-  sourceCard.context.textContent = usesFov
-    ? `${formatNumber(fov, "fov")}° horizontal FOV`
-    : "Hipfire rotation";
-  setRangeNote(sourceCard.rangeNote, source, sensitivity);
 
   const orderKey = `${source.id}|${targets.map((game) => game.id).join(",")}`;
   if (orderKey !== lastOrderKey) {
@@ -319,15 +265,15 @@ function updateCalculator() {
     targets.forEach((game) => resultsGrid.append(resultCards.get(game.id).card));
     lastOrderKey = orderKey;
   }
+  sourceCard.card.hidden = false;
 
   const conversions = [];
   for (const game of targets) {
-    const targetYaw = yawAtFov(game, game.fov.default);
-    const targetSensitivity = sensitivity * sourceYaw / targetYaw;
-    const targetEdpi = dpi * targetSensitivity;
-    const targetCm360 = 2.54 * 360 / (targetEdpi * targetYaw);
+    const targetSensitivity = sensitivity.value * source.yaw / game.yaw;
+    const targetEdpi = dpi.value * targetSensitivity;
+    const targetCm360 = 2.54 * 360 / (targetEdpi * game.yaw);
 
-    if (![targetYaw, targetSensitivity, targetEdpi, targetCm360].every((value) => Number.isFinite(value) && value > 0)) {
+    if (![targetSensitivity, targetEdpi, targetCm360].every((value) => Number.isFinite(value) && value > 0)) {
       showError("A conversion is too large to calculate safely. Enter smaller DPI or sensitivity values.", ["dpi", "sensitivity"]);
       clearInvalidHash();
       return;
@@ -338,35 +284,19 @@ function updateCalculator() {
     card.value.textContent = formatNumber(targetSensitivity, "sensitivity");
     card.edpiValue.textContent = formatNumber(targetEdpi, "edpi");
     card.cmValue.textContent = formatNumber(targetCm360, "cm");
-    card.context.textContent = `${formatNumber(game.fov.default, "fov")}° default FOV`;
-    setRangeNote(card.rangeNote, game, targetSensitivity);
-    conversions.push({
-      game,
-      sensitivity: targetSensitivity,
-      edpi: targetEdpi,
-      cm360: targetCm360
-    });
+    conversions.push({ game, sensitivity: targetSensitivity, edpi: targetEdpi, cm360: targetCm360 });
   }
 
   formError.hidden = true;
   dpiInput.setAttribute("aria-invalid", "false");
   sensitivityInput.setAttribute("aria-invalid", "false");
-  fovInput.setAttribute("aria-invalid", "false");
   targetContainer.setAttribute("aria-invalid", "false");
   resultState.hidden = true;
   resultsRegion.hidden = false;
   copyResultButton.disabled = false;
   copyLinkButton.disabled = false;
 
-  const state = {
-    source,
-    dpi,
-    sensitivity,
-    fov: usesFov ? fov : null,
-    sourceEdpi,
-    sourceCm360,
-    targets: conversions
-  };
+  const state = { source, dpi: dpi.value, sensitivity: sensitivity.value, sourceEdpi, sourceCm360, targets: conversions };
   lastResult = state;
   updateShareLink(state);
 }
@@ -387,7 +317,6 @@ function updateShareLink(state) {
     sensitivity: String(state.sensitivity),
     targets: state.targets.map(({ game }) => game.id).join(",")
   });
-  if (state.fov !== null) params.set("fov", String(state.fov));
 
   const url = new URL(window.location.href);
   url.hash = params.toString();
@@ -403,13 +332,13 @@ function restoreFromHash() {
   if (!params.has("game")) return false;
 
   const requestedSource = getGame(params.get("game"));
-  if (!requestedSource) pendingHashNotice = "This link names an unsupported source game, so the default source was loaded.";
+  if (!requestedSource) pendingHashNotice = "This link names a game that is not listed, so the default source was loaded.";
   const source = requestedSource || defaultSource;
   sourceSelect.value = source.id;
 
   if (params.has("dpi")) dpiInput.value = params.get("dpi");
   if (params.has("sensitivity")) sensitivityInput.value = params.get("sensitivity");
-  configureSource(source, params.has("fov") ? params.get("fov") : undefined);
+  configureSource(source);
 
   const requestedTargets = new Set((params.get("targets") || "").split(",").filter(Boolean));
   targetInputs.forEach((input, id) => {
@@ -425,15 +354,18 @@ function resultText(result) {
     `DPI: ${formatNumber(result.dpi, "dpi")}`,
     `Sensitivity: ${formatNumber(result.sensitivity, "sensitivity")}`,
     `eDPI: ${formatNumber(result.sourceEdpi, "edpi")}`,
-    `cm/360: ${formatNumber(result.sourceCm360, "cm")}`
+    `cm/360: ${formatNumber(result.sourceCm360, "cm")}`,
+    ""
   ];
-  if (result.fov !== null) lines.push(`Horizontal FOV: ${formatNumber(result.fov, "fov")}°`);
-  lines.push("");
   result.targets.forEach(({ game, sensitivity, edpi, cm360 }) => {
-    lines.push(
-      `${game.name}: sensitivity ${formatNumber(sensitivity, "sensitivity")}, eDPI ${formatNumber(edpi, "edpi")}, cm/360 ${formatNumber(cm360, "cm")} (at ${formatNumber(game.fov.default, "fov")}° default FOV)`
-    );
+    lines.push(`${game.name}: sensitivity ${formatNumber(sensitivity, "sensitivity")}, eDPI ${formatNumber(edpi, "edpi")}, cm/360 ${formatNumber(cm360, "cm")}`);
   });
+  lines.push(
+    "",
+    "Limits: the converter estimates a matching sensitivity from each game's published formula. It does not measure your aim or your mouse.",
+    "Matching by cm/360 gives similar physical movement, not identical feel. Track speed, muscle memory, and the game's own curves still differ.",
+    "Hipfire only. Aimed and scoped sensitivity is not converted."
+  );
   return lines.join("\n");
 }
 
@@ -492,7 +424,7 @@ sourceSelect.addEventListener("change", () => {
   updateCalculator();
 });
 
-[fovInput, dpiInput, sensitivityInput].forEach((input) => {
+[dpiInput, sensitivityInput].forEach((input) => {
   input.addEventListener("input", updateCalculator);
 });
 
@@ -533,32 +465,6 @@ themeToggle.addEventListener("click", () => {
 colorSchemeQuery.addEventListener("change", () => {
   const savedTheme = document.documentElement.getAttribute("data-theme");
   if (savedTheme !== "light" && savedTheme !== "dark") syncThemeToggle();
-});
-
-document.querySelectorAll(".faq details").forEach((detail) => {
-  const summary = detail.querySelector("summary");
-  summary.addEventListener("click", (event) => {
-    if (reducedMotionQuery.matches) return;
-
-    if (detail.hasAttribute("data-closing")) {
-      event.preventDefault();
-      window.clearTimeout(detail.closeTimer);
-      delete detail.closeTimer;
-      detail.removeAttribute("data-closing");
-      detail.open = true;
-      return;
-    }
-
-    if (detail.open) {
-      event.preventDefault();
-      detail.setAttribute("data-closing", "");
-      detail.closeTimer = window.setTimeout(() => {
-        detail.open = false;
-        detail.removeAttribute("data-closing");
-        delete detail.closeTimer;
-      }, 150);
-    }
-  });
 });
 
 buildControls();

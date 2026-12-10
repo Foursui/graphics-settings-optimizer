@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="icon" type="image/png" href="https://foursui.github.io/graphics-settings-optimizer/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Qeo: Mouse Sensitivity Converter</title>
+  <title>Mouse Sensitivity Converter by Qeo</title>
   <meta name="description" content="Convert mouse sensitivity between games, compare eDPI and cm/360, and share a link. No account, no server, no stored personal data.">
-  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/styles.css">
   <script>
     try {
       var savedTheme = localStorage.getItem("qeo-theme");
@@ -14,10 +18,338 @@
       }
     } catch (error) {}
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
-  <link rel="stylesheet" href="styles.css">
+  <style>
+    .header-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem 1.6rem; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+    .theme-toggle { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+    #limits, #calculator, #how-it-works, #faq { scroll-margin-top: 6rem; }
+
+    [hidden] { display: none !important; }
+    .noscript-note { margin: 2rem 0 0; color: var(--muted); }
+
+    .calculator-section { padding-top: 1rem; }
+    main > section.calculator-section,
+    .calculator-section .card,
+    .calculator-section .warning { animation: none; }
+
+    .calculator-card {
+      --c: var(--violet);
+      padding: clamp(1.25rem, 3vw, 2rem);
+      margin-top: 1.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .field { min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+
+    .field label,
+    .target-fieldset legend,
+    .share-field label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-weight: 500;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      min-height: 3rem;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid color-mix(in srgb, var(--muted) 70%, var(--surface));
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+    }
+
+    input[aria-invalid="true"] { border-color: var(--rose); }
+    input:disabled,
+    select:disabled {
+      background: var(--pill);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .field-hint {
+      display: block;
+      margin-top: 0.4rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .calculator-card .form-error {
+      margin: 1.25rem 0 0;
+      padding: 0.85rem 1rem;
+      border: 1px solid color-mix(in srgb, var(--rose) 45%, transparent);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--rose) 7%, var(--surface));
+      color: color-mix(in srgb, var(--rose) 60%, var(--text));
+      font-weight: 500;
+    }
+
+    .target-fieldset {
+      min-width: 0;
+      margin: 1.5rem 0 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .check-option {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid color-mix(in srgb, var(--muted) 70%, var(--surface));
+      border-radius: 12px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .check-option input {
+      flex: 0 0 auto;
+      width: 1.05rem;
+      height: 1.05rem;
+      margin: 0;
+      accent-color: var(--violet);
+    }
+
+    .check-option:has(input:checked) {
+      border-color: color-mix(in srgb, var(--violet) 70%, var(--surface));
+      background: color-mix(in srgb, var(--violet) 6%, var(--surface));
+    }
+
+    .check-option:has(input:disabled) {
+      color: var(--muted);
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    .formula-box {
+      margin-top: 1.5rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+    .formula-box p { margin: 0; }
+    .formula-box code { color: var(--text); }
+    .formula-box .formula-title { font-weight: 600; font-size: 0.95rem; }
+    .formula-box .formula-line { margin-top: 0.5rem; }
+    .formula-box .formula-note { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; }
+
+    .calculator-card .calculator-note {
+      margin: 1.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .result-state {
+      display: grid;
+      place-items: center;
+      min-height: 12rem;
+      margin-top: 1.5rem;
+      padding: 2rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .result-state p { margin: 0; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+      gap: 1.25rem;
+      margin: 1.5rem 0 0;
+    }
+
+    .result-card {
+      min-width: 0;
+      padding: 1.5rem;
+    }
+
+    .result-card h3 { margin-bottom: 0.8rem; }
+
+    .result-card .result-kicker {
+      margin: 0 0 0.35rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sensitivity-value {
+      margin: 0;
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .result-card .sensitivity-label {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 1.25rem 0 0;
+    }
+
+    .metrics dt {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .metrics dd {
+      margin: 0.15rem 0 0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .result-card .result-context {
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .result-source {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 0.82rem;
+    }
+
+    .share-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.9rem 1rem;
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      contain: layout paint;
+    }
+
+    .share-field { flex: 1 1 320px; min-width: 0; }
+    .share-field input { font-size: 0.9rem; }
+    .share-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .share-actions .btn { padding: 0.75rem 1.25rem; font-size: 1rem; }
+    .share-actions .btn:not(.primary) { border-color: color-mix(in srgb, var(--muted) 72%, var(--surface)); }
+
+    /* Large bold text keeps the white label on the gradient above the 3:1 threshold. */
+    .btn.primary { font-size: 1.2rem; font-weight: 700; }
+    .share-actions .btn.primary { font-size: 1.2rem; font-weight: 700; }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .copy-status {
+      flex: 0 0 100%;
+      min-height: 1.6em;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .sources {
+      margin-top: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0 1.25rem;
+      background: var(--surface);
+    }
+
+    .source-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem 1.5rem;
+      margin: 0 0 1.25rem;
+      padding-left: 1.2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .source-list a { overflow-wrap: anywhere; }
+
+    @media (max-width: 1040px) {
+      #limits, #calculator, #how-it-works, #faq { scroll-margin-top: 7.5rem; }
+    }
+
+    @media (max-width: 640px) {
+      .header-links, nav { justify-content: center; }
+      .header-links { gap: 0.5rem 0.9rem; }
+      #limits, #calculator, #how-it-works, #faq { scroll-margin-top: 14.5rem; }
+      .form-grid { grid-template-columns: minmax(0, 1fr); }
+      .field-wide { grid-column: auto; }
+      .target-grid { grid-template-columns: minmax(0, 1fr); }
+      .results-grid { grid-template-columns: minmax(0, 1fr); }
+      .share-actions { width: 100%; }
+      .share-actions .btn { flex: 1 1 auto; justify-content: center; }
+      .source-list { grid-template-columns: minmax(0, 1fr); }
+      .sources { padding: 0 1rem; }
+    }
+
+    /* The shared sheet switches to dark through the system setting only, so the toggle needs these. */
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c0c11;
+      --surface: #15151c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f7;
+      --muted: #9b9dab;
+      --pill: #1c1c26;
+      --violet: #a78bfa;
+      --cyan: #67e8f9;
+      --emerald: #6ee7b7;
+      --amber: #fcd34d;
+      --rose: #fda4af;
+      --glow-violet: rgba(167, 139, 250, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 22px -14px rgba(0, 0, 0, 0.7);
+      --warn-bg: #2a2212;
+      --warn-text: #fde68a;
+      --warn-border: rgba(252, 211, 77, 0.35);
+      --warn-dot: #fcd34d;
+    }
+    :root[data-theme="dark"] ::selection { color: var(--bg); }
+    :root[data-theme="dark"] .btn.primary { color: var(--bg); }
+    :root[data-theme="dark"] details[open] summary::after { color: var(--bg); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card:hover,
+      .btn:hover,
+      .btn:active { transform: none; }
+    }
+  </style>
   <script src="games.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -27,9 +359,10 @@
   <a href="../index.html" class="logo">Qeo</a>
   <div class="header-links">
     <nav aria-label="Main navigation">
-      <a href="index.html" aria-current="page">Sensitivity</a>
+      <a href="../AUDIO/index.html">Audio</a>
+      <a href="../FOV/index.html">FOV</a>
+      <a href="../GSG/index.html">Glossary</a>
       <a href="../gso/index.html">GSO</a>
-      <a href="mailto:contact.zerosui@gmail.com">Contact</a>
     </nav>
     <button type="button" class="btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
   </div>
@@ -37,10 +370,7 @@
 
 <main>
   <noscript>
-    <div class="warning container noscript-warning">
-      <span class="bang">!</span>
-      <p>This calculator needs JavaScript to run. Nothing is uploaded or saved.</p>
-    </div>
+    <p class="noscript-note">The calculator needs JavaScript, so the game list and the results stay empty without it. The formula and the questions below still work.</p>
   </noscript>
 
   <section class="hero">
@@ -50,6 +380,15 @@
       <a href="#calculator" class="btn primary">Start converting</a>
       <a href="#how-it-works" class="btn ghost">How it works &rarr;</a>
     </div>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What this converter does and does not do</h2>
+    <ul class="clean">
+      <li>The converter estimates a matching sensitivity from each game's published formula. It doesn't measure your aim or your mouse.</li>
+      <li>Matching by cm/360 gives similar physical movement, not identical feel. Track speed, muscle memory, and the game's own curves still differ.</li>
+      <li>Each game's yaw value and formula come from its own documentation or in-game menu. A game is only listed once its values are checked.</li>
+    </ul>
   </section>
 
   <section class="calculator-section" id="calculator" aria-labelledby="calculator-title">
@@ -64,20 +403,14 @@
 
           <div class="field">
             <label for="dpi">Mouse DPI</label>
-            <input id="dpi" name="dpi" type="number" min="0" step="any" inputmode="decimal" value="800" required aria-describedby="dpi-hint form-error">
-            <span class="field-hint" id="dpi-hint">Use the DPI set on your mouse or in its software.</span>
+            <input id="dpi" name="dpi" type="number" min="1" max="100000" step="1" inputmode="numeric" value="800" required aria-describedby="dpi-hint form-error">
+            <span class="field-hint" id="dpi-hint">Use the DPI set on your mouse or in its software. A whole number from 1 to 100000.</span>
           </div>
 
           <div class="field">
             <label for="sensitivity">In-game sensitivity</label>
-            <input id="sensitivity" name="sensitivity" type="number" min="0" step="any" inputmode="decimal" value="1" required aria-describedby="sensitivity-hint form-error">
-            <span class="field-hint" id="sensitivity-hint">Enter the exact value shown in the game.</span>
-          </div>
-
-          <div class="field field-wide" id="fov-field" hidden>
-            <label for="fov">Horizontal field of view</label>
-            <input id="fov" name="fov" type="number" min="1" max="179" step="1" inputmode="decimal" value="90" aria-describedby="fov-hint form-error">
-            <span class="field-hint" id="fov-hint">This game changes its sensitivity scale with FOV.</span>
+            <input id="sensitivity" name="sensitivity" type="number" min="0.001" max="1000" step="any" inputmode="decimal" value="1" required aria-describedby="sensitivity-hint form-error">
+            <span class="field-hint" id="sensitivity-hint">Enter the exact value shown in the game, from 0.001 to 1000.</span>
           </div>
         </div>
 
@@ -90,9 +423,10 @@
         <p class="form-error" id="form-error" role="alert" hidden></p>
       </form>
 
-      <div class="warning">
-        <span class="bang">!</span>
-        <p><strong>Hipfire conversions only.</strong> Aimed and scoped sensitivity often uses a separate multiplier, so these results do not convert ADS or zoom.</p>
+      <div class="formula-box">
+        <p class="formula-title">The formula</p>
+        <p class="formula-line"><code>cm/360 = 2.54 &times; 360 &divide; (DPI &times; sensitivity &times; yaw)</code></p>
+        <p class="formula-note">Yaw is set per game in <code>games.js</code>. eDPI is DPI &times; sensitivity.</p>
       </div>
 
       <div class="result-state" id="result-state">
@@ -118,7 +452,7 @@
 
       <details class="sources">
         <summary>Conversion data and sources</summary>
-        <p class="muted">Factors were checked on 29 November 2026. Each result uses hipfire rotation at the target game's default FOV; games that scale with FOV use the source FOV entered above.</p>
+        <p class="muted">Yaw values were read from each game's own documentation on 10 December 2026. A game joins the list only after its value is checked.</p>
         <ul class="source-list" id="source-list"></ul>
       </details>
 
@@ -129,7 +463,7 @@
   <section id="how-it-works" aria-labelledby="how-title">
     <h2 id="how-title">A clean conversion in three steps</h2>
     <ol class="steps">
-      <li><strong>Read the game, not the mouse slider.</strong> Use the numeric sensitivity from the game's settings and keep any raw-input or acceleration option off.</li>
+      <li><strong>Read the game, not the mouse slider.</strong> Use the numeric sensitivity from the game's settings and keep any acceleration option off.</li>
       <li><strong>Match the distance.</strong> The converter keeps the physical mouse movement needed for a full turn the same, rather than assuming equal sensitivity numbers mean equal aim.</li>
       <li><strong>Test the feel.</strong> Try the result in a practice range, then make small adjustments. A conversion is a starting point, not a promise of identical muscle memory.</li>
     </ol>
@@ -140,58 +474,54 @@
 
     <details>
       <summary>What is eDPI?</summary>
-      <div class="faq-answer">
-        <p>eDPI means effective dots per inch. Multiply your mouse DPI by your in-game sensitivity: 800 DPI at 0.5 sensitivity gives an eDPI of 400. It is useful for comparing setups inside one game, but equal eDPI in two different games does not guarantee the same mouse movement.</p>
-      </div>
+      <p>eDPI means effective dots per inch. Multiply your mouse DPI by your in-game sensitivity: 800 DPI at 0.5 sensitivity gives an eDPI of 400. It is useful for comparing setups inside one game, but equal eDPI in two different games does not guarantee the same mouse movement.</p>
     </details>
 
     <details>
       <summary>What does cm/360 mean?</summary>
-      <div class="faq-answer">
-        <p>It is the distance, in centimetres, your mouse must travel to turn the character through 360 degrees. A lower number means less physical movement for the same turn. This calculator keeps that distance consistent across the selected games.</p>
-      </div>
+      <p>It is the distance, in centimetres, your mouse must travel to turn the character through 360 degrees. A lower number means less physical movement for the same turn. This calculator keeps that distance consistent across the selected games.</p>
     </details>
 
     <details>
       <summary>How do I measure my in-game sensitivity?</summary>
-      <div class="faq-answer">
-        <p>Open the game's mouse or controller settings and record the numeric sensitivity exactly as shown. Turn off raw input, mouse acceleration, and any extra sensitivity multiplier. If the game only exposes a slider, use its documented numeric or configuration value instead of estimating a number.</p>
-      </div>
+      <p>Open the game's mouse settings and record the numeric sensitivity exactly as shown. Turn off mouse acceleration and any extra sensitivity multiplier. If the game only exposes a slider, use its documented numeric or configuration value instead of estimating a number.</p>
     </details>
 
     <details>
       <summary>Why do games use different sensitivity scales?</summary>
-      <div class="faq-answer">
-        <p>Each engine decides how many degrees the view rotates for one mouse count. Some games also change that rotation when you change FOV. The converter uses a verified rotation factor for each game, so a sensitivity of 1 in one title does not have to equal 1 in another.</p>
-      </div>
+      <p>Each engine decides how many degrees the view rotates for one mouse count. The converter uses the rotation factor published for each game, so a sensitivity of 1 in one title does not have to equal 1 in another.</p>
     </details>
 
     <details>
       <summary>How do DPI and sensitivity work together?</summary>
-      <div class="faq-answer">
-        <p>DPI controls how many counts your mouse reports per inch; sensitivity controls how strongly the game responds to those counts. Doubling either one has the same effect on your eDPI. Lower DPI with higher sensitivity can feel different even when the product is the same.</p>
-      </div>
+      <p>DPI controls how many counts your mouse reports per inch; sensitivity controls how strongly the game responds to those counts. Doubling either one has the same effect on your eDPI. Lower DPI with higher sensitivity can feel different even when the product is the same.</p>
     </details>
 
     <details>
       <summary>Does this convert scoped or aimed sensitivity?</summary>
-      <div class="faq-answer">
-        <p>No. Many games apply a separate multiplier when you aim down sights or use a scope. The results here cover ordinary hipfire movement only, so do not use them as ADS or scope conversions.</p>
-      </div>
+      <p>No. Many games apply a separate multiplier when you aim down sights or use a scope. The results here cover ordinary hipfire movement only, so do not use them as ADS or scope conversions.</p>
+    </details>
+
+    <details>
+      <summary>Why is my game not listed?</summary>
+      <p>A game joins the list only after its yaw value has been read from that game's own documentation or in-game menu. Until then it stays out, because a guessed factor would hand you a wrong number.</p>
     </details>
 
     <details>
       <summary>What is included in a shared link?</summary>
-      <div class="faq-answer">
-        <p>Only the source game, DPI, sensitivity, relevant FOV, and selected target games. Those values are encoded in the URL hash and restored in your browser. No personal data is sent anywhere, and opening a link does not save your inputs.</p>
-      </div>
+      <p>Only the source game, DPI, sensitivity, and selected target games. Those values are encoded in the URL hash and restored in your browser. No personal data is sent anywhere, and opening a link does not save your inputs.</p>
     </details>
   </section>
+
+  <div class="warning">
+    <span class="bang">!</span>
+    <p><strong>Hipfire conversions only.</strong> Aimed and scoped sensitivity often uses a separate multiplier, so these results do not convert ADS or zoom.</p>
+  </div>
 </main>
 
 <footer>
   <p>Contact the developer: <a href="mailto:contact.zerosui@gmail.com">contact.zerosui@gmail.com</a></p>
-  <p>Sensitivity by Qeo &middot; <span data-year></span></p>
+  <p>Sensitivity Converter by Qeo &middot; <span data-year></span></p>
 </footer>
 
 <script>
